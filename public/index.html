@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cap Sud-Est">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Cap Sud-Est</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app shell — sticky top bar, five tabbed views (bottom tab bar on phones), the map as the one full-bleed object */
+:root{
+  --bg:#eef3ef; --surface:#ffffff; --sunk:#e2ebe5; --line:#cfdcd4;
+  --ink:#10302a; --muted:#56706a; --jade:#0f6b5a; --jade-soft:#d3ebe3;
+  --mango:#f0a81c; --mango-ink:#5a3a00; --mango-soft:#fdefd0;
+  --sea:#d6e8ef; --land:#f4f2ea; --land-line:#c9cfc4; --chosen:#bfe3d6;
+  --ok:#1f8a4c; --warn:#b5651d; --bad:#b3312c; --on-jade:#ffffff;
+  --shadow:0 1px 2px rgba(16,48,42,.06),0 6px 20px rgba(16,48,42,.06);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Figtree",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1715; --surface:#13221f; --sunk:#1a2d29; --line:#27403a;
+  --ink:#e4f0ec; --muted:#93aca5; --jade:#4cc3a5; --jade-soft:#173a33;
+  --mango:#f5b83d; --mango-ink:#2b1c00; --mango-soft:#3a2b0e;
+  --sea:#0e2329; --land:#1c2a27; --land-line:#33463f; --chosen:#1f4a40;
+  --ok:#4cc37e; --warn:#e39a52; --bad:#ef7b74; --on-jade:#062019;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1715; --surface:#13221f; --sunk:#1a2d29; --line:#27403a;
+  --ink:#e4f0ec; --muted:#93aca5; --jade:#4cc3a5; --jade-soft:#173a33;
+  --mango:#f5b83d; --mango-ink:#2b1c00; --mango-soft:#3a2b0e;
+  --sea:#0e2329; --land:#1c2a27; --land-line:#33463f; --chosen:#1f4a40;
+  --ok:#4cc37e; --warn:#e39a52; --bad:#ef7b74; --on-jade:#062019;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:700}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2.5px solid var(--mango);outline-offset:2px;border-radius:6px}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;align-items:center;gap:12px;padding-block:14px 10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-size:1.25rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duo{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:.85rem}
+.tag i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:700}
+.tag.t0 i{background:var(--jade);color:var(--on-jade)}
+.tag.t1 i{background:var(--mango);color:var(--mango-ink)}
+.tag.me{border-color:var(--ink)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;padding:4px;background:var(--sunk);border-radius:12px;margin-block:4px 18px}
+.tabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;border-radius:9px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.9rem}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.tabs svg{width:18px;height:18px;flex:none}
+@media (max-width:720px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;z-index:9;background:var(--surface);border-top:1px solid var(--line);
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .tabs a{flex-direction:column;gap:2px;font-size:.68rem;padding:6px 2px}
+  .tabs a[aria-current="page"]{background:var(--jade-soft);color:var(--jade);box-shadow:none}
+  .duo .tag span{display:none}
+  .duo .tag{padding:4px}
+}
+
+.notice{background:var(--mango-soft);color:var(--ink);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* cards & grid */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.grid>*{min-width:0}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}
+@media (max-width:860px){.c7,.c5,.c6{grid-column:span 12}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;color:var(--jade);font-weight:600;cursor:pointer;padding:0;font-size:.88rem;text-decoration:underline;text-underline-offset:3px}
+
+/* hero countdown */
+.hero{background:var(--jade);color:#f2fbf8;border:0;position:relative;overflow:hidden}
+:root[data-theme="dark"] .hero{background:#0f5a4b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero{background:#0f5a4b}}
+.hero .label{color:#bfe6da}
+.hero-row{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;position:relative;z-index:1}
+.big{font-family:var(--f-display);font-weight:800;font-size:clamp(3.4rem,11vw,5.6rem);line-height:.9;letter-spacing:-.03em}
+.hero .sub{font-size:1rem;color:#d7f1e9}
+.hero .linkbtn{color:#ffd27a}
+.sun{position:absolute;right:-34px;top:-54px;width:130px;height:130px;border-radius:50%;background:#f0a81c;opacity:.9}
+.waves{position:absolute;right:0;bottom:0;width:100%;height:56px;opacity:.18}
+.phase{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
+.track{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.track i{display:block;height:100%;background:#f0a81c;border-radius:99px}
+.phase-legend{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:#cfeee4}
+.season{position:relative;z-index:1;font-size:.85rem;background:rgba(0,0,0,.18);border-radius:10px;padding:8px 12px;color:#e6f6f1}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--f-display);font-size:1.5rem;font-weight:700}
+
+/* bars */
+.bar{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jade);border-radius:99px;transition:width .4s}
+.bar.mango i{background:var(--mango)}
+.person{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-family:var(--f-display)}
+.avatar.t0{background:var(--jade);color:var(--on-jade)}
+.avatar.t1{background:var(--mango);color:var(--mango-ink)}
+.person .meta{display:flex;flex-direction:column;gap:5px;min-width:0}
+.person .line1{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;flex-wrap:wrap}
+
+/* forms */
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{min-width:0}
+input[type=text],input[type=number],input[type=date],input[type=url],select,textarea{
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:70px}
+.grow{flex:1 1 180px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);font-weight:600}
+.field input,.field select{font-weight:400;color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.btn{background:var(--jade);color:var(--on-jade);border:0;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.alt{background:var(--mango);color:var(--mango-ink)}
+.btn.ghost{background:var(--sunk);color:var(--ink)}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.iconbtn{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;display:inline-flex;align-items:center;gap:4px;font-size:.8rem}
+.iconbtn:hover{background:var(--sunk);color:var(--ink)}
+.iconbtn:disabled{opacity:.35;cursor:default}
+.iconbtn.danger{color:var(--bad);font-weight:600}
+.iconbtn svg{width:16px;height:16px}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip.jade{background:var(--jade-soft);color:var(--jade)}
+.chip.mango{background:var(--mango-soft);color:var(--warn)}
+.chip.bad{color:var(--bad)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);background:transparent;cursor:pointer;padding:5px 12px;font-size:.82rem}
+.filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .x{background:none;border:0;padding:0 0 0 2px;cursor:pointer;color:inherit;font-size:1rem;line-height:1}
+
+/* goals */
+.goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.goal{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.goal:first-child{border-top:0}
+.check{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.check[aria-checked="true"]{background:var(--jade);border-color:var(--jade)}
+.check svg{width:14px;height:14px;color:var(--surface)}
+.goal .t{font-weight:500;overflow-wrap:anywhere}
+.goal.done .t{text-decoration:line-through;color:var(--muted)}
+.goal .sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.goal .tools{display:flex}
+
+/* map */
+.mapcard{padding:0;overflow:hidden;gap:0}
+.mapbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px}
+.mapwrap{position:relative;background:var(--sea);touch-action:none}
+.mapwrap svg{display:block;width:100%}
+.mapwrap.placing{cursor:crosshair;outline:3px solid var(--mango);outline-offset:-3px}
+.m-land{fill:var(--land);stroke:var(--land-line);stroke-width:.6;vector-effect:non-scaling-stroke}
+.m-land.chosen{fill:var(--chosen);stroke:var(--jade)}
+.m-route{fill:none;stroke:var(--ink);stroke-width:2;opacity:.55;stroke-linecap:round}
+.m-route.todo{stroke-dasharray:5 6;opacity:.45}
+.m-pin circle{stroke:var(--surface);stroke-width:2.5;cursor:pointer}
+.m-pin.prevu circle{fill:var(--mango)}
+.m-pin.visite circle{fill:var(--jade)}
+.m-pin text{font:600 11px var(--f-mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.m-pin.prevu text{fill:#5a3a00}
+.m-pin.visite text{fill:var(--on-jade)}
+.m-pin.sel circle{stroke:var(--ink);stroke-width:3}
+.m-temp{fill:none;stroke:var(--bad);stroke-width:3}
+.m-label{font:600 11px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;pointer-events:none}
+.maphud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.maphud>*{pointer-events:auto}
+.hudpill{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.8rem;font-weight:600;box-shadow:var(--shadow)}
+.mapzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.mapzoom button{width:34px;height:34px;border-radius:9px;background:var(--surface);border:1px solid var(--line);cursor:pointer;font-weight:700;font-size:1.1rem;box-shadow:var(--shadow)}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--muted);align-items:center;flex-wrap:wrap}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.mapinfo{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.mapmsg{padding:40px 16px;text-align:center;color:var(--muted)}
+
+/* itinerary */
+.route{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.stop{display:grid;grid-template-columns:40px 1fr auto;gap:12px;padding-bottom:16px;position:relative}
+.stop::before{content:"";position:absolute;left:19px;top:38px;bottom:0;width:2px;background:var(--line)}
+.stop:last-child::before{display:none}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-mono);font-weight:500;font-size:.9rem;border:2px solid var(--mango);background:var(--mango-soft);color:var(--warn)}
+.stop.visite .dot{background:var(--jade);border-color:var(--jade);color:var(--on-jade)}
+.stop.sel .dot{outline:3px solid var(--ink);outline-offset:2px}
+.stop .body{min-width:0;padding-top:2px}
+.stop .place{font-family:var(--f-display);font-weight:700;font-size:1.08rem;cursor:pointer}
+.stop .note{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}
+.stop .tools{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;max-width:120px}
+.daysum{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.coord{font-size:.85rem;padding:8px 10px;border-radius:10px;background:var(--sunk)}
+.coord.ok{background:var(--jade-soft);color:var(--jade)}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* posts */
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.post .txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.post a.url{color:var(--jade);font-weight:600;overflow-wrap:anywhere;font-size:.9rem}
+.post footer{display:flex;align-items:center;gap:8px;margin-top:auto;font-size:.8rem;color:var(--muted)}
+.post footer .avatar{width:22px;height:22px;font-size:.7rem}
+.post footer .sp{flex:1}
+.heart[aria-pressed="true"]{color:var(--bad)}
+.mini-post{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}
+.mini-post:first-child{border-top:0}
+.mini-post .avatar{width:26px;height:26px;font-size:.75rem}
+.mini-post .txt{overflow-wrap:anywhere;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* settings */
+.settings section{display:flex;flex-direction:column;gap:10px;padding-block:6px 16px;border-bottom:1px solid var(--line)}
+.settings section:last-of-type{border-bottom:0}
+.rates{display:flex;flex-direction:column;gap:6px}
+.rate{display:grid;grid-template-columns:1fr 90px 120px auto;gap:6px;align-items:center}
+@media (max-width:480px){.rate{grid-template-columns:1fr 70px 90px auto}}
+.savebar{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:flex-end;background:var(--surface);padding-top:10px;border-top:1px solid var(--line)}
+@media (min-width:721px){.savebar{bottom:0;padding-bottom:4px}}
+.whoami{display:flex;gap:8px;flex-wrap:wrap}
+
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:.92rem}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.fx div{background:var(--sunk);border-radius:10px;padding:8px 10px;min-width:0}
+.fx b{display:block;font-family:var(--f-mono);font-weight:500;font-size:.95rem;overflow-wrap:anywhere}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:.9rem;z-index:20;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="var(--jade)"/><circle cx="22" cy="12" r="5" fill="#f0a81c"/><path d="M4 23c4-3 7-3 10 0s7 3 10 0 5-3 6-2v13H4z" fill="var(--jade-soft)" opacity=".9"/></svg>
+      <div style="min-width:0"><h1 id="tripName">Cap Sud-Est</h1><small id="tripSub">Le dashboard de Wass &amp; Mélina</small></div>
+    </div>
+    <div class="duo" id="duo"></div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#apercu" data-v="apercu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aperçu</a>
+    <a href="#carte" data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</a>
+    <a href="#objectifs" data-v="objectifs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Objectifs</a>
+    <a href="#partages" data-v="partages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Partages</a>
+    <a href="#reglages" data-v="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</a>
+  </nav>
+
+  <div id="notice" class="notice" hidden></div>
+  <div id="whoNotice" class="notice" hidden><span>Qui es-tu sur ce dashboard ?</span><span class="whoami" id="whoQuick"></span></div>
+
+  <!-- APERÇU -->
+  <section class="view" id="v-apercu">
+    <div class="grid">
+      <div class="card hero c12">
+        <div class="sun" aria-hidden="true"></div>
+        <svg class="waves" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V56 H0Z" fill="#fff"/></svg>
+        <div class="hero-row">
+          <div>
+            <div class="label" id="bigLabel">Départ dans</div>
+            <div class="big num" id="daysLeft">—</div>
+          </div>
+          <div style="padding-bottom:8px">
+            <div class="sub" id="daysWord">jours</div>
+            <div class="sub" id="depDate">Date à fixer</div>
+            <a class="linkbtn" href="#reglages">Changer les dates</a>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="label">Phase taf &amp; épargne</div>
+          <div class="track"><i id="phaseBar" style="width:0%"></i></div>
+          <div class="phase-legend"><span id="phaseStart">—</span><span id="phasePct">—</span><span>départ</span></div>
+        </div>
+        <div class="season" id="season" hidden></div>
+      </div>
+
+      <div class="card c7">
+        <div class="card-head"><h2>La cagnotte</h2><span class="muted num" id="potTotal">—</span></div>
+        <div class="bar mango"><i id="potBar" style="width:0%"></i></div>
+        <div id="savers" style="display:flex;flex-direction:column;gap:14px"></div>
+        <form id="saveForm" class="row">
+          <select id="fFor" style="flex:0 1 130px" aria-label="Pour qui"></select>
+          <input class="grow" type="number" id="fAdd" placeholder="Montant à ajouter" step="1" aria-label="Montant à ajouter">
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+        <div class="muted" style="font-size:.8rem">Un montant négatif corrige l'épargne. Les objectifs se règlent dans Réglages.</div>
+        <div>
+          <div class="label" style="margin-bottom:6px">Budget par jour sur place</div>
+          <div class="muted" id="dailyLine" style="margin-bottom:8px"></div>
+          <div class="fx" id="fx"></div>
+        </div>
+      </div>
+
+      <div class="card c5">
+        <div class="card-head"><h2>Avancement</h2><a class="linkbtn" href="#objectifs">Tout voir</a></div>
+        <div class="stats">
+          <div class="stat"><span class="label">Objectifs</span><b class="num" id="sGoals">—</b></div>
+          <div class="stat"><span class="label">Visités</span><b class="num" id="sVisited">—</b></div>
+          <div class="stat"><span class="label">Partages</span><b class="num" id="sPosts">—</b></div>
+        </div>
+        <div class="bar"><i id="goalBar" style="width:0%"></i></div>
+        <div>
+          <div class="label" style="margin-bottom:4px">Prochains à cocher</div>
+          <ul class="goals" id="nextGoals"></ul>
+        </div>
+      </div>
+
+      <div class="card c12">
+        <div class="card-head"><h2>Derniers partages</h2><a class="linkbtn" href="#partages">Ouvrir le mur</a></div>
+        <div id="latestPosts"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARTE -->
+  <section class="view" id="v-carte" hidden>
+    <div class="grid">
+      <div class="card mapcard c12">
+        <div class="mapbar">
+          <div class="chips" id="countryFilter"></div>
+          <div class="chips" id="statusFilter"></div>
+        </div>
+        <div class="mapwrap" id="mapwrap">
+          <div class="mapmsg" id="mapmsg">Chargement de la carte…</div>
+          <div class="maphud" id="maphud"></div>
+          <div class="mapzoom"><button type="button" id="zIn" aria-label="Zoomer">+</button><button type="button" id="zOut" aria-label="Dézoomer">−</button><button type="button" id="zFit" aria-label="Recentrer" style="font-size:.8rem">⌖</button></div>
+        </div>
+        <div class="mapinfo">
+          <div class="legend"><span><b style="background:var(--mango)"></b>Prévu</span><span><b style="background:var(--jade)"></b>Visité</span><span><b style="background:var(--chosen);border:1px solid var(--jade);border-radius:3px"></b>Pays choisis</span></div>
+        </div>
+        <div class="mapinfo" id="mapInfo" hidden></div>
+      </div>
+
+      <div class="card c7">
+        <div class="card-head"><h2>Le parcours</h2><div class="daysum" id="daySum"></div></div>
+        <ol class="route" id="route"></ol>
+      </div>
+      <div class="card c5" id="stopCard">
+        <h3 id="stopFormTitle">Ajouter une étape ou un endroit visité</h3>
+        <form id="stopForm" style="display:flex;flex-direction:column;gap:8px">
+          <input type="text" id="sPlace" list="gaz" placeholder="Ville ou lieu (ex. Chiang Mai)" maxlength="60" required autocomplete="off">
+          <datalist id="gaz"></datalist>
+          <div class="row">
+            <select id="sCountry" class="grow" aria-label="Pays"></select>
+            <input type="number" id="sDays" min="0" max="365" placeholder="Jours" style="flex:0 1 90px" aria-label="Nombre de jours">
+          </div>
+          <div class="seg" role="group" aria-label="Statut">
+            <button type="button" data-st="prevu" aria-pressed="true">Prévu</button>
+            <button type="button" data-st="visite" aria-pressed="false">Visité</button>
+          </div>
+          <label class="field" id="visitedWrap" hidden>Visité le<input type="date" id="sVisited"></label>
+          <textarea id="sNote" placeholder="Ce qu'on veut y faire, ce qu'on a aimé…" maxlength="500"></textarea>
+          <div class="coord" id="coordInfo">Choisis un lieu de la liste ou place-le sur la carte.</div>
+          <div class="row">
+            <button class="btn ghost" type="button" id="placeBtn">Placer sur la carte</button>
+            <button class="btn" type="submit" id="stopSubmit">Ajouter</button>
+            <button class="btn ghost" type="button" id="stopCancel" hidden>Annuler</button>
+          </div>
+        </form>
+        <div class="muted" style="font-size:.82rem">Les infos visa sont indicatives pour un passeport français. Vérifiez-les sur France Diplomatie avant de partir.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJECTIFS -->
+  <section class="view" id="v-objectifs" hidden>
+    <div class="grid">
+      <div class="card c12">
+        <div class="card-head"><h2>Nos objectifs avant le départ</h2><span class="muted num" id="goalCount"></span></div>
+        <form id="goalForm" class="row">
+          <input class="grow" type="text" id="gTitle" placeholder="Ex. Faire le vaccin hépatite A" maxlength="140" required aria-label="Objectif">
+          <select id="gCat" style="flex:0 1 150px" aria-label="Catégorie"></select>
+          <select id="gWho" style="flex:0 1 130px" aria-label="Qui s'en occupe"></select>
+          <input type="date" id="gDue" style="flex:0 1 160px" aria-label="Échéance">
+          <button class="btn" type="submit" id="goalSubmit">Ajouter</button>
+          <button class="btn ghost" type="button" id="goalCancel" hidden>Annuler</button>
+        </form>
+        <div class="chips" id="goalFilters"></div>
+        <ul class="goals" id="goalList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTAGES -->
+  <section class="view" id="v-partages" hidden>
+    <div class="grid">
+      <div class="card c12">
+        <h2>Le mur</h2>
+        <form id="postForm" style="display:flex;flex-direction:column;gap:8px">
+          <textarea id="pText" placeholder="Une idée, un spot, une vidéo, un resto de street food…" maxlength="1000" required aria-label="Message"></textarea>
+          <div class="row">
+            <input type="url" id="pUrl" class="grow" placeholder="Lien (optionnel) https://…" aria-label="Lien">
+            <select id="pKind" style="flex:0 1 150px" aria-label="Type"></select>
+            <button class="btn" type="submit">Partager</button>
+          </div>
+        </form>
+        <div class="chips" id="postFilters"></div>
+      </div>
+    </div>
+    <div class="posts" id="posts" style="margin-top:14px"></div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="view" id="v-reglages" hidden>
+    <form class="card settings" id="settingsForm">
+      <h2>Réglages</h2>
+      <section>
+        <h3>Vous deux</h3>
+        <div class="fields">
+          <label class="field">Prénom 1<input type="text" id="rT0" maxlength="30"></label>
+          <label class="field">Prénom 2<input type="text" id="rT1" maxlength="30"></label>
+        </div>
+        <div class="field">Sur cet appareil, je suis
+          <div class="whoami" id="whoSettings"></div>
+        </div>
+      </section>
+      <section>
+        <h3>Le voyage</h3>
+        <div class="fields">
+          <label class="field">Nom du voyage<input type="text" id="rName" maxlength="60"></label>
+          <label class="field">Début du taf / de l'épargne<input type="date" id="rWork"></label>
+          <label class="field">Date de départ<input type="date" id="rDep"></label>
+          <label class="field">Date de retour<input type="date" id="rRet"></label>
+        </div>
+        <div class="muted" id="rDuration" style="font-size:.85rem"></div>
+      </section>
+      <section>
+        <h3>Pays du voyage</h3>
+        <div class="chips" id="rCountries"></div>
+        <div class="row">
+          <select id="rAddCountry" class="grow" aria-label="Ajouter un pays"></select>
+          <button class="btn ghost" type="button" id="rAddCountryBtn">Ajouter ce pays</button>
+        </div>
+        <div class="muted" style="font-size:.82rem">Les pays choisis sont mis en avant sur la carte. Ils s'enregistrent tout de suite.</div>
+      </section>
+      <section>
+        <h3>Argent</h3>
+        <div class="fields">
+          <label class="field">Devise de référence<input type="text" id="rBase" maxlength="3" placeholder="EUR" style="text-transform:uppercase"></label>
+          <label class="field">Budget par jour et par personne<input type="number" id="rDaily" min="0" step="1"></label>
+          <label class="field"><span id="rTarget0L">Objectif d'épargne 1</span><input type="number" id="rTarget0" min="0" step="50"></label>
+          <label class="field"><span id="rTarget1L">Objectif d'épargne 2</span><input type="number" id="rTarget1" min="0" step="50"></label>
+        </div>
+        <div class="label">Taux de change (1 unité de la devise de référence =)</div>
+        <div class="rates" id="rRates"></div>
+        <div><button class="btn ghost sm" type="button" id="rAddRate">Ajouter une devise</button></div>
+      </section>
+      <section>
+        <h3>Listes</h3>
+        <label class="field">Catégories d'objectifs (séparées par des virgules)<input type="text" id="rCats"></label>
+        <label class="field">Types de partages (séparés par des virgules)<input type="text" id="rKinds"></label>
+      </section>
+      <div class="savebar"><span class="muted" id="rDirty" style="font-size:.85rem"></span><button class="btn" type="submit">Enregistrer les réglages</button></div>
+    </form>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script src="/db.js"></script>
+<script>
+(() => {
+  // ---------- reference data ----------
+  const SEA = ["TH","VN","KH","LA","MM","MY","SG","ID","PH","BN","TL"];
+  const VISA = { TH:"Exemption de visa (durée selon règles en vigueur)", VN:"e-visa jusqu'à 90 j", KH:"e-visa ou visa à l'arrivée", LA:"Visa à l'arrivée ou e-visa", MY:"Exemption 90 j", ID:"Visa à l'arrivée 30 j, prolongeable", PH:"Exemption 30 j", SG:"Exemption 90 j", MM:"e-visa, vérifier la situation", BN:"Exemption 90 j", TL:"Visa à l'arrivée" };
+  const GAZ = [
+    ["Bangkok","TH",13.756,100.502],["Chiang Mai","TH",18.788,98.985],["Chiang Rai","TH",19.907,99.831],["Pai","TH",19.359,98.441],["Ayutthaya","TH",14.353,100.568],["Sukhothai","TH",17.007,99.823],["Kanchanaburi","TH",14.020,99.532],["Phuket","TH",7.880,98.392],["Krabi","TH",8.086,98.906],["Ko Phi Phi","TH",7.740,98.778],["Ko Lanta","TH",7.624,99.079],["Ko Samui","TH",9.512,100.013],["Ko Pha Ngan","TH",9.731,100.013],["Ko Tao","TH",10.096,99.838],["Khao Sok","TH",8.913,98.529],["Ko Lipe","TH",6.488,99.304],["Hua Hin","TH",12.568,99.958],
+    ["Hanoï","VN",21.028,105.834],["Baie d'Halong","VN",20.910,107.184],["Ninh Binh","VN",20.251,105.975],["Sa Pa","VN",22.336,103.844],["Hà Giang","VN",22.823,104.984],["Phong Nha","VN",17.590,106.283],["Hué","VN",16.463,107.590],["Hội An","VN",15.880,108.338],["Da Nang","VN",16.054,108.202],["Da Lat","VN",11.940,108.458],["Mũi Né","VN",10.933,108.287],["Hô Chi Minh-Ville","VN",10.823,106.630],["Cần Thơ (delta du Mékong)","VN",10.045,105.746],["Phú Quốc","VN",10.289,103.984],
+    ["Phnom Penh","KH",11.556,104.928],["Siem Reap (Angkor)","KH",13.367,103.845],["Battambang","KH",13.095,103.202],["Kampot","KH",10.610,104.181],["Kep","KH",10.483,104.317],["Koh Rong","KH",10.716,103.262],
+    ["Luang Prabang","LA",19.886,102.135],["Vang Vieng","LA",18.923,102.448],["Vientiane","LA",17.975,102.633],["Nong Khiaw","LA",20.570,102.613],["Pakse","LA",15.120,105.799],["4000 îles (Don Det)","LA",13.965,105.919],
+    ["Kuala Lumpur","MY",3.139,101.687],["Penang (George Town)","MY",5.414,100.329],["Malacca","MY",2.189,102.250],["Cameron Highlands","MY",4.471,101.377],["Langkawi","MY",6.350,99.800],["Îles Perhentian","MY",5.917,102.743],["Kota Kinabalu","MY",5.980,116.073],
+    ["Singapour","SG",1.352,103.820],
+    ["Ubud (Bali)","ID",-8.507,115.263],["Canggu (Bali)","ID",-8.650,115.130],["Nusa Penida","ID",-8.727,115.544],["Gili Trawangan","ID",-8.350,116.038],["Lombok","ID",-8.650,116.324],["Yogyakarta","ID",-7.797,110.370],["Mont Bromo","ID",-7.942,112.953],["Ijen","ID",-8.058,114.242],["Jakarta","ID",-6.208,106.846],["Labuan Bajo (Komodo)","ID",-8.497,119.888],["Raja Ampat","ID",-0.234,130.507],["Lac Toba","ID",2.688,98.876],["Bukit Lawang","ID",3.553,98.120],
+    ["Manille","PH",14.599,120.984],["El Nido","PH",11.196,119.401],["Coron","PH",12.000,120.205],["Cebu","PH",10.316,123.885],["Moalboal","PH",9.950,123.400],["Bohol","PH",9.850,124.143],["Siargao","PH",9.849,126.045],["Boracay","PH",11.967,121.924],
+    ["Yangon","MM",16.840,96.173],["Bagan","MM",21.172,94.860],["Mandalay","MM",21.959,96.089],["Lac Inle","MM",20.550,96.917],
+    ["Bandar Seri Begawan","BN",4.903,114.940]
+  ];
+  const DEFAULTS = {
+    name:"Cap Sud-Est", travelers:["Wass","Mélina"], members:{}, workStart:null, departure:null, returnDate:null,
+    dailyBudget:35, baseCurrency:"EUR", countries:["TH","VN","KH","LA"],
+    rates:[{label:"Thaïlande",code:"THB",rate:37.5},{label:"Vietnam",code:"VND",rate:28000},{label:"Cambodge",code:"KHR",rate:4400},{label:"Laos",code:"LAK",rate:23000}],
+    goalCats:["Papiers","Santé","Argent","Réservations","Sac","Autre"], postKinds:["Idée","Spot","Bouffe","Lien","Vidéo","Logement"]
+  };
+  const MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+  let regionNames=null; try{ regionNames=new Intl.DisplayNames(["fr"],{type:"region"}); }catch(e){}
+  const cname = a2 => { if(!a2) return "?"; try{ return (regionNames&&regionNames.of(a2))||a2; }catch(e){ return a2; } };
+
+  // ---------- state ----------
+  const S = { tripDoc:null, goals:[], stops:[], posts:[], savings:{}, me:null, canWrite:true,
+    goalFilter:"Tout", postFilter:"Tout", confirm:null, editGoal:null, editStop:null,
+    draft:{lat:null,lon:null,src:null,status:"prevu"}, mapCountry:"all", mapStatus:"all", sel:null, settingsDirty:false, rates:null };
+  let db=null, user=null;
+  const T = () => { const t={...DEFAULTS,...(S.tripDoc||{})}; if(!Array.isArray(t.travelers)||t.travelers.length<2) t.travelers=DEFAULTS.travelers; if(!t.members||typeof t.members!=="object") t.members={}; return t; };
+  const $ = id => document.getElementById(id);
+  function h(tag, attrs, ...kids){
+    const el=document.createElement(tag);
+    if(attrs) for(const [k,v] of Object.entries(attrs)){
+      if(v==null||v===false) continue;
+      if(k==="class") el.className=v; else if(k==="text") el.textContent=v;
+      else if(k.startsWith("on")) el.addEventListener(k.slice(2),v);
+      else el.setAttribute(k,v===true?"":v);
+    }
+    for(const kid of kids.flat()){ if(kid==null||kid===false) continue; el.append(kid.nodeType?kid:document.createTextNode(String(kid))); }
+    return el;
+  }
+  const svg = d => { const s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","2.2"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round"); s.innerHTML=d; return s; };
+  const ICON = {
+    check:'<path d="M5 12l5 5 9-10"/>', trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    up:'<path d="M12 19V5M6 11l6-6 6 6"/>', down:'<path d="M12 5v14M6 13l6 6 6-6"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>', pin:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'
+  };
+  const money = n => { const c=(T().baseCurrency||"EUR").toUpperCase(); try{ return new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:0}).format(n||0); }catch(e){ return new Intl.NumberFormat("fr-FR").format(Math.round(n||0))+" "+c; } };
+  const fmtDate = iso => { if(!iso) return ""; const d=new Date(iso+"T12:00:00"); if(isNaN(d)) return ""; return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+  const today = () => { const d=new Date(); d.setHours(12,0,0,0); return d; };
+  const dayDiff = iso => Math.round((new Date(iso+"T12:00:00") - today())/86400000);
+  const between = (a,b) => Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+  const ago = ts => { const m=Math.round((Date.now()-ts)/60000); if(m<1) return "à l'instant"; if(m<60) return `il y a ${m} min`; const hr=Math.round(m/60); if(hr<24) return `il y a ${hr} h`; const d=Math.round(hr/24); return d<30?`il y a ${d} j`:new Date(ts).toLocaleDateString("fr-FR"); };
+  const safeUrl = u => typeof u==="string" && /^https:\/\//i.test(u) ? u : null;
+  function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2600); }
+  function notice(msg){ const n=$("notice"); n.textContent=msg||""; n.hidden=!msg; }
+  async function write(fn, okMsg){
+    if(!db){ toast("Le dashboard n'est pas encore connecté à sa base de données."); return false; }
+    try{ await fn(); if(okMsg) toast(okMsg); return true; }
+    catch(e){
+      if(e&&e.code==="invalid_argument"){ toast(e.message||"Modification refusée."); }
+      else if(e&&e.code==="quota_exceeded") toast("L'espace de stockage est plein : supprime d'anciens éléments.");
+      else toast("L'enregistrement a échoué. Réessaie dans un instant.");
+      return false;
+    }
+  }
+  const saveTrip = (patch,msg) => write(()=> S.tripDoc ? db.doc("trip/main").update(patch) : db.doc("trip/main").set({...DEFAULTS,...patch}), msg);
+
+  // ---------- people ----------
+  const myIdx = () => { const m=T().members[S.me]; return (m===0||m===1)?m:null; };
+  const tName = i => T().travelers[i] || (i===0?"Voyageur 1":"Voyageur 2");
+  const initial = s => (s||"?").trim().charAt(0).toUpperCase() || "?";
+  function idxOfUid(uid){ const m=T().members[uid]; return (m===0||m===1)?m:null; }
+  function who(uid){ const i=idxOfUid(uid); if(i!=null) return {name:tName(i),cls:"t"+i}; if(uid&&uid===S.me) return {name:"Toi",cls:"t0"}; return {name:"Quelqu'un",cls:"t1"}; }
+  const ownerLabel = o => o==="t0"?tName(0): o==="t1"?tName(1): (!o||o==="both")?"Nous deux": who(o).name;
+  const avatar = (cls,name,extra="") => h("span",{class:`avatar ${cls} ${extra}`,"aria-hidden":"true",text:initial(name)});
+
+  // ---------- routing ----------
+  const VIEWS=["apercu","carte","objectifs","partages","reglages"];
+  let currentView="apercu";
+  function route(){
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "apercu";
+    currentView=v;
+    VIEWS.forEach(x=>{ $("v-"+x).hidden = x!==v; });
+    document.querySelectorAll(".tabs a").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    if(v==="carte") requestAnimationFrame(()=>MAP.ensure());
+    if(v==="reglages" && !S.settingsDirty) fillSettings();
+  }
+  addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
+
+  // ---------- render: header / hero ----------
+  function renderHeader(){
+    const t=T();
+    $("tripName").textContent=t.name||"Cap Sud-Est";
+    $("tripSub").textContent=`Le dashboard de ${tName(0)} & ${tName(1)}`;
+    const d=$("duo"); d.replaceChildren();
+    [0,1].forEach(i=>d.append(h("span",{class:`tag t${i}${myIdx()===i?" me":""}`,title:tName(i)+(myIdx()===i?" (toi)":"")},h("i",{text:initial(tName(i))}),h("span",{text:tName(i)}))));
+    // who am I
+    const wn=$("whoNotice"); wn.hidden = !(db && S.me && S.tripDoc && myIdx()==null);
+    const q=$("whoQuick"); q.replaceChildren(); [0,1].forEach(i=>q.append(h("button",{class:"btn sm "+(i?"alt":""),type:"button",text:tName(i),onclick:()=>claim(i)})));
+  }
+  function claim(i){ if(!S.me) return; saveTrip({members:{[S.me]:i}}, `C'est noté, tu es ${tName(i)}.`); }
+  function season(t){
+    if(!t.departure || !t.countries.some(c=>SEA.includes(c))) return null;
+    const m=new Date(t.departure+"T12:00:00").getMonth();
+    if(m>=4&&m<=9) return "Au départ : saison des pluies sur la Thaïlande, le Vietnam du Sud, le Cambodge et le Laos (averses courtes, prix bas). Bali et la majeure partie de l'Indonésie sont en saison sèche.";
+    if(m===10||m===11||m<=1) return "Au départ : saison sèche et plus fraîche sur la péninsule, idéale pour la Thaïlande, le Cambodge et le Laos. Pluies sur le centre du Vietnam en fin d'année.";
+    return "Au départ : saison chaude (mars-avril), très chaud en Thaïlande et au Cambodge, Songkran mi-avril. Bonne période pour le nord du Vietnam et les Philippines.";
+  }
+  function tripLength(t){ return (t.departure&&t.returnDate)? Math.max(1,between(t.departure,t.returnDate)) : (t.lengthDays||null); }
+  function renderHero(){
+    const t=T();
+    if(t.departure){
+      const d=dayDiff(t.departure), len=tripLength(t);
+      if(d>0){ $("bigLabel").textContent="Départ dans"; $("daysLeft").textContent=d; $("daysWord").textContent= d>1?`jours (≈ ${(d/30.4).toFixed(1).replace(".",",")} mois)`:"jour. Les sacs sont prêts ?"; }
+      else if(len && -d < len){ $("bigLabel").textContent="Jour du voyage"; $("daysLeft").textContent=(-d+1); $("daysWord").textContent=`sur ${len}. Profitez !`; }
+      else if(d===0){ $("bigLabel").textContent="Départ"; $("daysLeft").textContent="0"; $("daysWord").textContent="C'est aujourd'hui !"; }
+      else { $("bigLabel").textContent="Voyage"; $("daysLeft").textContent="Fini"; $("daysWord").textContent="On repart quand ?"; }
+      $("depDate").textContent = "Départ le "+fmtDate(t.departure) + (t.returnDate? " · retour le "+fmtDate(t.returnDate):"");
+      if(t.workStart){
+        const tot=between(t.workStart,t.departure), done=-dayDiff(t.workStart);
+        const pct=Math.max(0,Math.min(100, tot>0? done/tot*100 : 0));
+        $("phaseBar").style.width=pct+"%"; $("phasePct").textContent=Math.round(pct)+" % du chemin"; $("phaseStart").textContent=fmtDate(t.workStart);
+      } else { $("phaseBar").style.width="0%"; $("phasePct").textContent="Début à fixer dans Réglages"; $("phaseStart").textContent="—"; }
+    } else { $("daysLeft").textContent="—"; $("depDate").textContent="Date de départ à fixer"; $("daysWord").textContent=""; }
+    const s=season(t); $("season").hidden=!s; $("season").textContent=s||"";
+    // budget
+    $("dailyLine").textContent = `${money(t.dailyBudget)} par jour et par personne, soit environ :`;
+    const fx=$("fx"); fx.replaceChildren();
+    (t.rates||[]).forEach(r=>{ const rate=+r.rate||0; if(!rate) return; const raw=(+t.dailyBudget||0)*rate; const step=raw>=100000?1000:raw>=1000?100:1;
+      fx.append(h("div",null,h("span",{class:"label",text:r.label||r.code}),h("b",{text:new Intl.NumberFormat("fr-FR").format(Math.round(raw/step)*step)+" "+(r.code||"")}))); });
+    if(!fx.children.length) fx.append(h("div",{class:"muted",text:"Ajoute des devises dans Réglages."}));
+  }
+
+  // ---------- savings ----------
+  function renderSavings(){
+    const box=$("savers"); box.replaceChildren(); let total=0, target=0;
+    [0,1].forEach(i=>{
+      const s=S.savings["t"+i]||{saved:0,target:0}; total+=+s.saved||0; target+=+s.target||0;
+      const pct=s.target? Math.min(100,(s.saved||0)/s.target*100):0;
+      box.append(h("div",{class:"person"}, avatar("t"+i,tName(i)),
+        h("div",{class:"meta"},
+          h("div",{class:"line1"},h("strong",{text:tName(i)+(myIdx()===i?" (toi)":"")}),h("span",{class:"num muted",text:`${money(s.saved)} / ${s.target?money(s.target):"objectif ?"}`})),
+          h("div",{class:"bar"+(i?" mango":"")},h("i",{style:`width:${pct}%`}))),
+        h("span",{class:"chip "+(pct>=100?"jade":""),text:s.target?Math.round(pct)+" %":"—"})));
+    });
+    $("potTotal").textContent=`${money(total)} sur ${target?money(target):"—"}`;
+    $("potBar").style.width=(target?Math.min(100,total/target*100):0)+"%";
+    const f=$("fFor"), keep=f.value; f.replaceChildren(); [0,1].forEach(i=>f.append(h("option",{value:"t"+i,text:"Pour "+tName(i)})));
+    f.value = (f.dataset.touched && keep) ? keep : (myIdx()!=null?"t"+myIdx():"t0");
+  }
+
+  // ---------- goals ----------
+  function goalItem(g, compact){
+    const due = g.due ? dayDiff(g.due) : null, key="g:"+g.id, confirming=S.confirm===key;
+    return h("li",{class:"goal"+(g.done?" done":"")},
+      h("button",{class:"check",role:"checkbox","aria-checked":String(!!g.done),"aria-label":(g.done?"Décocher ":"Cocher ")+g.title,type:"button",
+        onclick:()=>write(()=>db.doc("goals/"+g.id).update({done:!g.done,doneBy:S.me,doneAt:Date.now()}), g.done?null:"Bien joué !")}, svg(ICON.check)),
+      h("div",{style:"min-width:0"},
+        h("div",{class:"t",text:g.title}),
+        h("div",{class:"sub"},
+          h("span",{class:"chip",text:g.cat||"Autre"}),
+          h("span",{class:"chip jade",text:ownerLabel(g.owner)}),
+          due!=null && !g.done ? h("span",{class:"chip "+(due<0?"bad":due<=14?"mango":""),text: due<0?`en retard (${fmtDate(g.due)})`:`avant le ${fmtDate(g.due)}`}) : null)),
+      compact ? null : h("div",{class:"tools"},
+        h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>editGoal(g)},svg(ICON.edit)),
+        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("goals/"+g.id).delete(),"Objectif supprimé"),renderGoals)},svg(ICON.trash),confirming?"Supprimer ?":null)));
+  }
+  function armDelete(key, doIt, rerender){
+    if(S.confirm===key){ S.confirm=null; doIt(); }
+    else { S.confirm=key; rerender(); setTimeout(()=>{ if(S.confirm===key){ S.confirm=null; rerender(); } },3500); }
+  }
+  const sortGoals = list => [...list].sort((a,b)=> (a.done-b.done) || ((a.due||"9999")<(b.due||"9999")?-1:(a.due||"9999")>(b.due||"9999")?1:0) || (a.createdAt||0)-(b.createdAt||0));
+  function fillGoalSelects(){
+    const t=T(), cat=$("gCat"), keep=cat.value; cat.replaceChildren(); t.goalCats.forEach(c=>cat.append(h("option",{value:c,text:c}))); if(t.goalCats.includes(keep)) cat.value=keep;
+    const w=$("gWho"), kw=w.value; w.replaceChildren(h("option",{value:"both",text:"Nous deux"}),h("option",{value:"t0",text:tName(0)}),h("option",{value:"t1",text:tName(1)})); w.value=kw||"both";
+  }
+  function renderGoals(){
+    fillGoalSelects();
+    const done=S.goals.filter(g=>g.done).length, n=S.goals.length;
+    $("sGoals").textContent = n? `${done}/${n}`:"0";
+    $("goalBar").style.width = (n? done/n*100:0)+"%";
+    $("goalCount").textContent = n? `${done} sur ${n} faits`:"";
+    const nx=$("nextGoals"); nx.replaceChildren();
+    const open=sortGoals(S.goals.filter(g=>!g.done)).slice(0,4);
+    open.forEach(g=>nx.append(goalItem(g,true)));
+    if(!open.length) nx.append(h("li",{class:"empty",text: n? "Tout est coché. Plus qu'à partir !":"Ajoutez vos premiers objectifs (passeport, vaccins, billets…)."}));
+    const fl=$("goalFilters"); fl.replaceChildren();
+    ["Tout","À faire",...T().goalCats].forEach(c=>fl.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.goalFilter===c),text:c,onclick:()=>{S.goalFilter=c;renderGoals();}})));
+    const list=$("goalList"); list.replaceChildren();
+    let gs=S.goals;
+    if(S.goalFilter==="À faire") gs=gs.filter(g=>!g.done); else if(S.goalFilter!=="Tout") gs=gs.filter(g=>(g.cat||"Autre")===S.goalFilter);
+    sortGoals(gs).forEach(g=>list.append(goalItem(g,false)));
+    if(!gs.length) list.append(h("li",{class:"empty",text:"Rien ici pour l'instant. Ajoute un objectif avec le formulaire au-dessus."}));
+  }
+  function editGoal(g){
+    S.editGoal=g.id; $("gTitle").value=g.title; fillGoalSelects();
+    if(![...$("gCat").options].some(o=>o.value===g.cat) && g.cat) $("gCat").append(h("option",{value:g.cat,text:g.cat}));
+    $("gCat").value=g.cat||T().goalCats[0]; $("gWho").value=(g.owner==="t0"||g.owner==="t1")?g.owner:"both"; $("gDue").value=g.due||"";
+    $("goalSubmit").textContent="Enregistrer"; $("goalCancel").hidden=false; $("gTitle").focus();
+  }
+  function resetGoalForm(){ S.editGoal=null; $("gTitle").value=""; $("gDue").value=""; $("goalSubmit").textContent="Ajouter"; $("goalCancel").hidden=true; }
+
+  // ---------- stops ----------
+  const sortedStops = () => [...S.stops].sort((a,b)=>(a.order||0)-(b.order||0));
+  const stopVisible = s => (S.mapCountry==="all"||s.cc===S.mapCountry) && (S.mapStatus==="all"||(s.status||"prevu")===S.mapStatus);
+  function renderStops(){
+    const all=sortedStops(), t=T(), len=tripLength(t);
+    $("sVisited").textContent = all.filter(s=>s.status==="visite").length;
+    const planned=all.reduce((a,x)=>a+(+x.days||0),0);
+    $("daySum").replaceChildren(h("span",{class:"num",text:`${planned} j`}),
+      len? h("span",{class:"chip "+(planned>len?"bad":planned===len?"jade":"mango"),text: planned>len?`${planned-len} j de trop`: planned===len?"Pile la durée":`${len-planned} j libres sur ${len}`}) : h("a",{class:"linkbtn",href:"#reglages",text:"Fixer le retour"}));
+    const r=$("route"); r.replaceChildren();
+    const shown=all.filter(stopVisible);
+    if(!all.length) r.append(h("li",{class:"empty",text:"Pas encore d'étape. Ajoutez la première avec le formulaire, par exemple Bangkok, 4 jours."}));
+    else if(!shown.length) r.append(h("li",{class:"empty",text:"Aucune étape pour ce filtre."}));
+    let day=1; const startDay={};
+    all.forEach(s=>{ startDay[s.id]=day; day+= (+s.days||0); });
+    all.forEach((s,i)=>{
+      if(!stopVisible(s)) return;
+      const key="s:"+s.id, confirming=S.confirm===key, st=s.status||"prevu";
+      const from=startDay[s.id], to=from+(+s.days||1)-1;
+      r.append(h("li",{class:`stop ${st}${S.sel===s.id?" sel":""}`,id:"stop-"+s.id},
+        h("div",{class:"dot",text:String(i+1)}),
+        h("div",{class:"body"},
+          h("div",{class:"place",text:s.place,onclick:()=>{ S.sel=s.id; MAP.focus(s); renderStops(); }}),
+          h("div",{class:"chips",style:"margin-top:3px"},
+            h("span",{class:"chip mango",text:cname(s.cc)}),
+            +s.days? h("span",{class:"chip num",text:`${s.days} j · J${from}${to>from?"–J"+to:""}`}):null,
+            st==="visite"? h("span",{class:"chip jade",text:"Visité"+(s.visitedOn?" le "+fmtDate(s.visitedOn):"")}):null,
+            s.lat==null? h("span",{class:"chip bad",text:"Pas sur la carte"}):null,
+            VISA[s.cc] && st!=="visite"? h("span",{class:"chip",text:VISA[s.cc]}):null),
+          s.note? h("div",{class:"note",text:s.note}):null),
+        h("div",{class:"tools"},
+          h("button",{class:"iconbtn",type:"button","aria-label":st==="visite"?"Marquer comme prévu":"Marquer comme visité",title:st==="visite"?"Remettre en prévu":"Marquer visité",
+            onclick:()=>write(()=>db.doc("stops/"+s.id).update(st==="visite"?{status:"prevu",visitedOn:null}:{status:"visite",visitedOn:s.visitedOn||new Date().toISOString().slice(0,10)}), st==="visite"?null:`${s.place} : visité !`)},svg(ICON.check)),
+          h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>editStop(s)},svg(ICON.edit)),
+          h("button",{class:"iconbtn",type:"button","aria-label":"Monter",disabled:i===0||null,onclick:()=>swap(all,i,i-1)},svg(ICON.up)),
+          h("button",{class:"iconbtn",type:"button","aria-label":"Descendre",disabled:i===all.length-1||null,onclick:()=>swap(all,i,i+1)},svg(ICON.down)),
+          h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer l'étape",onclick:()=>armDelete(key,()=>write(()=>db.doc("stops/"+s.id).delete(),"Étape supprimée"),renderStops)},svg(ICON.trash),confirming?"Sûr ?":null))));
+    });
+    MAP.drawPins();
+  }
+  async function swap(stops,i,j){
+    const a=stops[i], b=stops[j]; const oa=a.order??i, ob=b.order??j;
+    await write(async()=>{ await db.doc("stops/"+a.id).update({order:ob===oa?oa+ (j>i?1:-1):ob}); await db.doc("stops/"+b.id).update({order:oa}); });
+  }
+  function fillCountrySelect(sel, keep){
+    const t=T(); sel.replaceChildren();
+    const chosen=t.countries.slice(); const others=MAP.allA2().filter(c=>!chosen.includes(c)).sort((a,b)=>cname(a).localeCompare(cname(b),"fr"));
+    if(chosen.length){ const g=h("optgroup",{label:"Nos pays"}); chosen.forEach(c=>g.append(h("option",{value:c,text:cname(c)}))); sel.append(g); }
+    const g2=h("optgroup",{label:"Autres pays"}); others.forEach(c=>g2.append(h("option",{value:c,text:cname(c)}))); sel.append(g2);
+    if(keep) sel.value=keep;
+  }
+  function setStatus(st){ S.draft.status=st; document.querySelectorAll("#stopForm .seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.st===st))); $("visitedWrap").hidden = st!=="visite"; if(st==="visite"&&!$("sVisited").value) $("sVisited").value=new Date().toISOString().slice(0,10); }
+  function coordText(){
+    const c=$("coordInfo"), d=S.draft;
+    if(d.lat!=null){ c.className="coord ok"; c.textContent = (d.src==="gaz"?"Position trouvée dans la liste":"Position placée sur la carte")+` (${d.lat.toFixed(2)}, ${d.lon.toFixed(2)})`; }
+    else { c.className="coord"; c.textContent="Choisis un lieu de la liste ou place-le sur la carte."; }
+  }
+  function editStop(s){
+    S.editStop=s.id; $("sPlace").value=s.place; fillCountrySelect($("sCountry"), s.cc); $("sDays").value=s.days||""; $("sNote").value=s.note||""; $("sVisited").value=s.visitedOn||"";
+    S.draft.lat=s.lat??null; S.draft.lon=s.lon??null; S.draft.src=s.lat!=null?"map":null; setStatus(s.status||"prevu"); coordText();
+    $("stopFormTitle").textContent="Modifier l'étape"; $("stopSubmit").textContent="Enregistrer"; $("stopCancel").hidden=false;
+    $("stopCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function resetStopForm(){
+    S.editStop=null; $("sPlace").value=""; $("sDays").value=""; $("sNote").value=""; $("sVisited").value="";
+    S.draft.lat=S.draft.lon=null; S.draft.src=null; setStatus("prevu"); coordText(); MAP.setTemp(null);
+    $("stopFormTitle").textContent="Ajouter une étape ou un endroit visité"; $("stopSubmit").textContent="Ajouter"; $("stopCancel").hidden=true;
+  }
+
+  // ---------- map ----------
+  const MAP = (() => {
+    const M={ feats:null, byA2:{}, a2list:null, svg:null, gLand:null, gRoute:null, gPins:null, proj:null, path:null, zoom:null, k:d3Safe()?d3.zoomIdentity:null, placing:false, temp:null, w:0, h:0, loading:false, failed:false, hover:null };
+    function d3Safe(){ return !!(window.d3&&window.topojson); }
+    M.allA2 = () => M.a2list || [...new Set([...SEA,...T().countries])];
+    M.ensure = async () => {
+      if(M.svg||M.loading||M.failed) { if(M.svg) M.resize(); return; }
+      if(!d3Safe()){ M.failed=true; $("mapmsg").textContent="La carte n'a pas pu se charger. Recharge la page pour réessayer."; return; }
+      M.loading=true;
+      try{ const r=await fetch("/countries.json"); const topo=await r.json(); M.feats=topojson.feature(topo,topo.objects.countries).features; }
+      catch(e){ M.failed=true; M.loading=false; $("mapmsg").textContent="La carte n'a pas pu se charger. Recharge la page pour réessayer."; return; }
+      M.feats.forEach(f=>{ const a=f.properties&&f.properties.a2; if(a){ (M.byA2[a] ||= []).push(f); } });
+      M.a2list=Object.keys(M.byA2);
+      $("mapmsg").hidden=true; M.loading=false;
+      M.build(); fillCountrySelect($("sCountry"), $("sCountry").value||T().countries[0]); fillCountryAdd();
+    };
+    M.build = () => {
+      const wrap=$("mapwrap"); M.w=wrap.clientWidth||800; M.h=Math.round(Math.min(520,Math.max(320,M.w*0.62)));
+      if(M.svg) M.svg.remove();
+      M.svg=d3.select(wrap).insert("svg",":first-child").attr("viewBox",`0 0 ${M.w} ${M.h}`).attr("height",M.h).attr("role","img").attr("aria-label","Carte du voyage");
+      const root=M.svg.append("g");
+      M.gLand=root.append("g"); M.gRoute=M.svg.append("g"); M.gPins=M.svg.append("g");
+      M.proj=d3.geoMercator(); M.path=d3.geoPath(M.proj);
+      M.fit(false);
+      M.gLand.selectAll("path").data(M.feats).join("path").attr("class","m-land").attr("d",M.path)
+        .on("click",(ev,f)=>{ if(M.placing) return; M.hover=cname(f.properties.a2); M.hud(); })
+        .on("pointerenter",(ev,f)=>{ if(ev.pointerType==="mouse"){ M.hover=cname(f.properties.a2); M.hud(); } });
+      M.zoom=d3.zoom().scaleExtent([1,60]).on("zoom",ev=>{ M.k=ev.transform; root.attr("transform",ev.transform); M.drawPins(); });
+      M.svg.call(M.zoom).on("dblclick.zoom",null);
+      M.svg.on("click",ev=>{
+        if(!M.placing) return;
+        const [mx,my]=d3.pointer(ev,M.svg.node()); const [x,y]=M.k.invert([mx,my]); const ll=M.proj.invert([x,y]);
+        if(!ll) return; S.draft.lon=+ll[0].toFixed(4); S.draft.lat=+ll[1].toFixed(4); S.draft.src="map";
+        // guess the country under the click
+        const hit=M.feats.find(f=>d3.geoContains(f,ll)); if(hit&&hit.properties.a2){ fillCountrySelect($("sCountry"),hit.properties.a2); }
+        M.setPlacing(false); M.setTemp([S.draft.lon,S.draft.lat]); coordText(); toast("Position choisie. Complète l'étape et ajoute-la.");
+        $("stopCard").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      M.k=d3.zoomIdentity; M.paintLand(); M.drawPins(); M.hud();
+    };
+    M.focusGeo = () => {
+      const t=T(); const cc = S.mapCountry!=="all" ? [S.mapCountry] : t.countries;
+      const feats=[]; cc.forEach(c=>(M.byA2[c]||[]).forEach(f=>feats.push(f)));
+      const pts=sortedStops().filter(s=>s.lat!=null && (S.mapCountry==="all"||s.cc===S.mapCountry)).map(s=>[s.lon,s.lat]);
+      if(!feats.length && pts.length<2){ const base=pts[0]||[112,10]; const pad=pts.length?3:22; pts.push([base[0]-pad,base[1]-pad*0.6],[base[0]+pad,base[1]+pad*0.6]); }
+      const geoms=feats.map(f=>f.geometry); if(pts.length) geoms.push({type:"MultiPoint",coordinates:pts});
+      return {type:"GeometryCollection",geometries:geoms};
+    };
+    M.fit = (animate) => {
+      if(!M.proj) return;
+      M.proj.fitExtent([[24,24],[M.w-24,M.h-24]], M.focusGeo());
+      if(M.gLand) M.gLand.selectAll("path").attr("d",M.path);
+      if(M.zoom){ (animate? M.svg.transition().duration(450):M.svg).call(M.zoom.transform,d3.zoomIdentity); }
+      M.drawPins();
+    };
+    M.paintLand = () => { if(!M.gLand) return; const c=new Set(T().countries); M.gLand.selectAll("path").classed("chosen",f=>c.has(f.properties.a2)); };
+    M.xy = (lon,lat) => { const p=M.proj([lon,lat]); return p? M.k.apply(p):null; };
+    M.drawPins = () => {
+      if(!M.gPins) return;
+      const stops=sortedStops(); const idx={}; stops.forEach((s,i)=>idx[s.id]=i+1);
+      const vis=stops.filter(s=>s.lat!=null && stopVisible(s));
+      // route segments between consecutive placed stops (whole trip order)
+      const placed=stops.filter(s=>s.lat!=null && (S.mapCountry==="all"||s.cc===S.mapCountry));
+      const segs=[]; for(let i=1;i<placed.length;i++){ const a=M.xy(placed[i-1].lon,placed[i-1].lat), b=M.xy(placed[i].lon,placed[i].lat); if(a&&b) segs.push({a,b,todo:placed[i].status!=="visite",id:placed[i].id}); }
+      M.gRoute.selectAll("line").data(S.mapStatus==="all"?segs:[],d=>d.id).join("line").attr("class",d=>"m-route"+(d.todo?" todo":""))
+        .attr("x1",d=>d.a[0]).attr("y1",d=>d.a[1]).attr("x2",d=>d.b[0]).attr("y2",d=>d.b[1]);
+      const g=M.gPins.selectAll("g.m-pin").data(vis,d=>d.id).join(en=>{ const gg=en.append("g"); gg.append("circle").attr("r",11); gg.append("text"); return gg; });
+      g.attr("class",d=>`m-pin ${d.status==="visite"?"visite":"prevu"}${S.sel===d.id?" sel":""}`)
+        .attr("transform",d=>{ const p=M.xy(d.lon,d.lat)||[-99,-99]; return `translate(${p[0]},${p[1]})`; })
+        .on("click",(ev,d)=>{ ev.stopPropagation(); if(M.placing) return; S.sel=d.id; renderStops(); M.info(d); });
+      g.select("text").text(d=>idx[d.id]);
+      g.selectAll("title").remove(); g.append("title").text(d=>d.place);
+      // labels when zoomed in enough
+      const lbl=M.gPins.selectAll("text.m-label").data(M.k.k>=2.5||vis.length<=8?vis:[],d=>d.id).join("text").attr("class","m-label")
+        .attr("x",d=>(M.xy(d.lon,d.lat)||[0])[0]+15).attr("y",d=>(M.xy(d.lon,d.lat)||[0,0])[1]+4).text(d=>d.place);
+      if(M.temp){ const p=M.xy(M.temp[0],M.temp[1]); M.gPins.selectAll("circle.m-temp").data(p?[p]:[]).join("circle").attr("class","m-temp").attr("r",9).attr("cx",d=>d[0]).attr("cy",d=>d[1]); }
+      else M.gPins.selectAll("circle.m-temp").remove();
+      if(S.sel){ const s=stops.find(x=>x.id===S.sel); if(s) M.info(s); else { S.sel=null; $("mapInfo").hidden=true; } }
+    };
+    M.info = s => {
+      const box=$("mapInfo"); box.hidden=false; box.replaceChildren(
+        h("div",{style:"flex:1;min-width:0"},
+          h("div",{style:"font-family:var(--f-display);font-weight:700;font-size:1.1rem",text:s.place}),
+          h("div",{class:"chips",style:"margin-top:4px"},h("span",{class:"chip mango",text:cname(s.cc)}),+s.days?h("span",{class:"chip",text:s.days+" j"}):null,
+            h("span",{class:"chip "+(s.status==="visite"?"jade":""),text:s.status==="visite"?"Visité"+(s.visitedOn?" le "+fmtDate(s.visitedOn):""):"Prévu"})),
+          s.note? h("div",{class:"muted",style:"margin-top:6px;overflow-wrap:anywhere",text:s.note}):null),
+        h("button",{class:"btn ghost sm",type:"button",text:"Modifier",onclick:()=>editStop(s)}),
+        h("button",{class:"iconbtn",type:"button","aria-label":"Fermer",text:"✕",onclick:()=>{ S.sel=null; box.hidden=true; renderStops(); }}));
+    };
+    M.focus = s => { if(!M.svg||s.lat==null) { if(s.lat==null) toast("Cette étape n'est pas encore placée : modifie-la pour la mettre sur la carte."); return; } $("mapwrap").scrollIntoView({behavior:"smooth",block:"center"}); const p=M.proj([s.lon,s.lat]); const k=Math.max(M.k.k,4); M.svg.transition().duration(500).call(M.zoom.transform,d3.zoomIdentity.translate(M.w/2-p[0]*k,M.h/2-p[1]*k).scale(k)); M.info(s); };
+    M.hud = () => { const hud=$("maphud"); hud.replaceChildren(); if(M.placing) hud.append(h("div",{class:"hudpill",style:"background:var(--mango);color:var(--mango-ink);border-color:var(--mango)",text:"Touche la carte pour placer l'étape"}), h("button",{class:"hudpill",type:"button",style:"cursor:pointer",text:"Annuler",onclick:()=>M.setPlacing(false)})); else if(M.hover) hud.append(h("div",{class:"hudpill",text:M.hover})); };
+    M.setPlacing = on => { M.placing=on; $("mapwrap").classList.toggle("placing",on); M.hud(); };
+    M.setTemp = ll => { M.temp=ll; M.drawPins(); };
+    M.resize = () => { const w=$("mapwrap").clientWidth; if(w && Math.abs(w-M.w)>4){ M.build(); } };
+    let rt; addEventListener("resize",()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(M.svg && currentView==="carte") M.resize(); },200); });
+    $("zIn").onclick=()=>M.svg&&M.svg.transition().duration(250).call(M.zoom.scaleBy,1.8);
+    $("zOut").onclick=()=>M.svg&&M.svg.transition().duration(250).call(M.zoom.scaleBy,1/1.8);
+    $("zFit").onclick=()=>M.fit(true);
+    return M;
+  })();
+  function renderMapFilters(){
+    const t=T(), cf=$("countryFilter"); cf.replaceChildren();
+    if(S.mapCountry!=="all" && !t.countries.includes(S.mapCountry)) S.mapCountry="all";
+    [["all","Tous nos pays"],...t.countries.map(c=>[c,cname(c)])].forEach(([v,l])=>cf.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.mapCountry===v),text:l,
+      onclick:()=>{ S.mapCountry=v; renderMapFilters(); renderStops(); MAP.fit(true); }})));
+    const sf=$("statusFilter"); sf.replaceChildren();
+    [["all","Tout"],["visite","Visités"],["prevu","Prévus"]].forEach(([v,l])=>sf.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.mapStatus===v),text:l,
+      onclick:()=>{ S.mapStatus=v; renderMapFilters(); renderStops(); }})));
+  }
+
+  // ---------- posts ----------
+  function postCard(p){
+    const url=safeUrl(p.url), liked=(p.likes||[]).includes(S.me), w=who(p.by), key="p:"+p.id, confirming=S.confirm===key;
+    return h("article",{class:"post"},
+      h("div",{class:"chips"},h("span",{class:"chip mango",text:p.kind||"Idée"})),
+      h("div",{class:"txt",text:p.text}),
+      url? h("a",{class:"url",href:url,target:"_blank",rel:"noopener noreferrer",text:url.replace(/^https:\/\/(www\.)?/,"").slice(0,60)}):null,
+      h("footer",null, avatar(w.cls,w.name), h("span",{text:`${w.name} · ${ago(p.createdAt||Date.now())}`}), h("span",{class:"sp"}),
+        h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(liked),"aria-label":liked?"Retirer le j'aime":"J'aime",
+          onclick:()=>{ if(!S.me) return; const likes=new Set(p.likes||[]); liked?likes.delete(S.me):likes.add(S.me); write(()=>db.doc("posts/"+p.id).update({likes:[...likes]})); }},
+          svg(ICON.heart), String((p.likes||[]).length||"")),
+        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("posts/"+p.id).delete(),"Partage supprimé"),renderPosts)},svg(ICON.trash),confirming?"Sûr ?":null)));
+  }
+  function renderPosts(){
+    const t=T(), pk=$("pKind"), keep=pk.value; pk.replaceChildren(); t.postKinds.forEach(k=>pk.append(h("option",{value:k,text:k}))); if(t.postKinds.includes(keep)) pk.value=keep;
+    const posts=[...S.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    $("sPosts").textContent=posts.length;
+    const fl=$("postFilters"); fl.replaceChildren();
+    ["Tout",...t.postKinds].forEach(k=>fl.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.postFilter===k),text:k,onclick:()=>{S.postFilter=k;renderPosts();}})));
+    const shown=S.postFilter==="Tout"?posts:posts.filter(p=>(p.kind||"Idée")===S.postFilter);
+    const box=$("posts"); box.replaceChildren();
+    shown.forEach(p=>box.append(postCard(p)));
+    if(!shown.length) box.append(h("div",{class:"empty",text:"Le mur est vide. Partagez une première idée : un spot de plongée, une vidéo, un hostel repéré…"}));
+    const lt=$("latestPosts"); lt.replaceChildren();
+    posts.slice(0,4).forEach(p=>{ const w=who(p.by); lt.append(h("div",{class:"mini-post"},avatar(w.cls,w.name),
+      h("div",{style:"min-width:0"},h("div",{class:"txt",text:p.text}),h("div",{class:"muted",style:"font-size:.78rem",text:`${p.kind||"Idée"} · ${w.name} · ${ago(p.createdAt||Date.now())}`})))); });
+    if(!posts.length) lt.append(h("div",{class:"empty",text:"Rien de partagé pour l'instant. Le mur est dans l'onglet Partages."}));
+  }
+
+  // ---------- settings ----------
+  function fillCountryAdd(){ const sel=$("rAddCountry"); const t=T(); sel.replaceChildren(h("option",{value:"",text:"Choisir un pays…"}));
+    const list=MAP.allA2().filter(c=>!t.countries.includes(c)).sort((a,b)=>cname(a).localeCompare(cname(b),"fr"));
+    const sea=list.filter(c=>SEA.includes(c)), rest=list.filter(c=>!SEA.includes(c));
+    if(sea.length){ const g=h("optgroup",{label:"Asie du Sud-Est"}); sea.forEach(c=>g.append(h("option",{value:c,text:cname(c)}))); sel.append(g); }
+    if(rest.length){ const g=h("optgroup",{label:"Monde"}); rest.forEach(c=>g.append(h("option",{value:c,text:cname(c)}))); sel.append(g); } }
+  function renderCountryChips(){
+    const t=T(), box=$("rCountries"); box.replaceChildren();
+    t.countries.forEach(c=>box.append(h("span",{class:"chip jade"},cname(c),h("button",{class:"x",type:"button","aria-label":"Retirer "+cname(c),text:"×",onclick:()=>saveTrip({countries:t.countries.filter(x=>x!==c)},cname(c)+" retiré")}))));
+    if(!t.countries.length) box.append(h("span",{class:"muted",text:"Aucun pays choisi."}));
+    fillCountryAdd();
+  }
+  function rateRow(r){
+    const row=h("div",{class:"rate"},
+      h("input",{type:"text",value:r.label||"",placeholder:"Pays",maxlength:"30","aria-label":"Nom","data-k":"label"}),
+      h("input",{type:"text",value:r.code||"",placeholder:"THB",maxlength:"3","aria-label":"Code devise","data-k":"code",style:"text-transform:uppercase"}),
+      h("input",{type:"number",value:r.rate??"",placeholder:"Taux",step:"any",min:"0","aria-label":"Taux","data-k":"rate"}),
+      h("button",{class:"iconbtn",type:"button","aria-label":"Retirer cette devise",onclick:()=>{ row.remove(); markDirty(); }},svg(ICON.trash)));
+    return row;
+  }
+  function fillSettings(){
+    const t=T();
+    $("rT0").value=tName(0); $("rT1").value=tName(1); $("rName").value=t.name||"";
+    $("rWork").value=t.workStart||""; $("rDep").value=t.departure||""; $("rRet").value=t.returnDate||"";
+    $("rBase").value=t.baseCurrency||"EUR"; $("rDaily").value=t.dailyBudget??"";
+    $("rTarget0").value=(S.savings.t0||{}).target||""; $("rTarget1").value=(S.savings.t1||{}).target||"";
+    $("rTarget0L").textContent="Objectif d'épargne de "+tName(0); $("rTarget1L").textContent="Objectif d'épargne de "+tName(1);
+    $("rCats").value=t.goalCats.join(", "); $("rKinds").value=t.postKinds.join(", ");
+    $("rRates").replaceChildren(...(t.rates||[]).map(rateRow));
+    S.settingsDirty=false; $("rDirty").textContent=""; durationText(); renderWho();
+  }
+  function renderWho(){ const box=$("whoSettings"); box.replaceChildren(); [0,1].forEach(i=>box.append(h("button",{class:"btn sm "+(myIdx()===i?"":"ghost"),type:"button","aria-pressed":String(myIdx()===i),text:tName(i),onclick:()=>claim(i)})));  }
+  function durationText(){ const d=$("rDep").value, r=$("rRet").value; $("rDuration").textContent = d&&r ? (between(d,r)>0? `Durée du voyage : ${between(d,r)} jours.`:"La date de retour doit être après le départ.") : "Ajoute une date de retour pour comparer avec les jours planifiés."; }
+  function markDirty(){ S.settingsDirty=true; $("rDirty").textContent="Modifications non enregistrées"; durationText(); }
+  $("settingsForm").addEventListener("input", e=>{ if(e.target.id!=="rAddCountry") markDirty(); });
+  $("rAddRate").onclick=()=>{ $("rRates").append(rateRow({})); markDirty(); };
+  $("rAddCountryBtn").onclick=()=>{ const c=$("rAddCountry").value; if(!c) return; const t=T(); if(t.countries.includes(c)) return; saveTrip({countries:[...t.countries,c]}, cname(c)+" ajouté"); };
+  const splitList = s => [...new Set(s.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,20);
+  $("settingsForm").onsubmit=async e=>{ e.preventDefault();
+    const dep=$("rDep").value||null, ret=$("rRet").value||null;
+    if(dep&&ret&&between(dep,ret)<=0){ toast("La date de retour doit être après le départ."); return; }
+    const rates=[...$("rRates").children].map(r=>{ const o={}; r.querySelectorAll("input").forEach(i=>o[i.dataset.k]=i.value.trim()); return {label:o.label, code:(o.code||"").toUpperCase(), rate:+o.rate||0}; }).filter(r=>r.code&&r.rate>0);
+    const base=($("rBase").value.trim()||"EUR").toUpperCase().slice(0,3);
+    const cats=splitList($("rCats").value), kinds=splitList($("rKinds").value);
+    const patch={ travelers:[$("rT0").value.trim()||"Voyageur 1",$("rT1").value.trim()||"Voyageur 2"], name:$("rName").value.trim()||"Cap Sud-Est",
+      workStart:$("rWork").value||null, departure:dep, returnDate:ret, baseCurrency:base, dailyBudget:Math.max(0,+$("rDaily").value||0), rates,
+      goalCats:cats.length?cats:DEFAULTS.goalCats, postKinds:kinds.length?kinds:DEFAULTS.postKinds };
+    const ok=await saveTrip(patch);
+    if(!ok) return;
+    for(const i of [0,1]){ const v=Math.max(0,+$("rTarget"+i).value||0), cur=S.savings["t"+i]||{saved:0,target:0};
+      if((+cur.target||0)!==v) await write(()=>db.doc("savings/t"+i).set({...cur,target:v,updatedAt:Date.now()})); }
+    S.settingsDirty=false; $("rDirty").textContent=""; toast("Réglages enregistrés");
+  };
+  $("rDep").addEventListener("change",durationText); $("rRet").addEventListener("change",durationText);
+
+  // ---------- forms ----------
+  $("fFor").addEventListener("change",()=>{ $("fFor").dataset.touched="1"; });
+  $("saveForm").onsubmit=async e=>{ e.preventDefault(); const add=+$("fAdd").value; if(!add) return; const k=$("fFor").value;
+    const cur=S.savings[k]||{saved:0,target:0}; const name=tName(+k.slice(1));
+    if(await write(()=>db.doc("savings/"+k).set({...cur,saved:Math.max(0,(+cur.saved||0)+add),updatedAt:Date.now()}), add>0?`+${money(add)} pour ${name}`:"Épargne corrigée")) $("fAdd").value=""; };
+  $("goalForm").onsubmit=async e=>{ e.preventDefault(); const title=$("gTitle").value.trim(); if(!title) return;
+    const data={title,cat:$("gCat").value,owner:$("gWho").value,due:$("gDue").value||null};
+    const ok = S.editGoal ? await write(()=>db.doc("goals/"+S.editGoal).update(data),"Objectif modifié")
+                          : await write(()=>db.collection("goals").add({...data,done:false,by:S.me,createdAt:Date.now()}));
+    if(ok) resetGoalForm(); };
+  $("goalCancel").onclick=resetGoalForm;
+  document.querySelectorAll("#stopForm .seg button").forEach(b=>b.onclick=()=>setStatus(b.dataset.st));
+  const gazMap = Object.fromEntries(GAZ.map(g=>[g[0].toLowerCase(),g]));
+  GAZ.forEach(g=>$("gaz").append(h("option",{value:g[0]},cname(g[1]))));
+  $("sPlace").addEventListener("input",()=>{ const g=gazMap[$("sPlace").value.trim().toLowerCase()]; if(g){ S.draft.lat=g[2]; S.draft.lon=g[3]; S.draft.src="gaz"; fillCountrySelect($("sCountry"),g[1]); MAP.setTemp([g[3],g[2]]); coordText(); } });
+  $("placeBtn").onclick=()=>{ if(!MAP.svg){ toast("La carte charge encore, réessaie dans un instant."); return; } MAP.setPlacing(true); $("mapwrap").scrollIntoView({behavior:"smooth",block:"center"}); };
+  $("stopCancel").onclick=resetStopForm;
+  $("stopForm").onsubmit=async e=>{ e.preventDefault(); const place=$("sPlace").value.trim(); if(!place) return;
+    const data={place,cc:$("sCountry").value||null,days:Math.max(0,+$("sDays").value||0),note:$("sNote").value.trim(),status:S.draft.status,
+      visitedOn:S.draft.status==="visite"?($("sVisited").value||null):null,lat:S.draft.lat,lon:S.draft.lon};
+    let ok;
+    if(S.editStop) ok=await write(()=>db.doc("stops/"+S.editStop).update(data),"Étape modifiée");
+    else { const order=S.stops.reduce((m,s)=>Math.max(m,s.order||0),0)+1; ok=await write(()=>db.collection("stops").add({...data,order,by:S.me,createdAt:Date.now()}), data.status==="visite"?"Endroit visité ajouté":"Étape ajoutée"); }
+    if(ok){ if(data.cc && !T().countries.includes(data.cc)) saveTrip({countries:[...T().countries,data.cc]}); resetStopForm(); } };
+  $("postForm").onsubmit=async e=>{ e.preventDefault(); const text=$("pText").value.trim(); if(!text) return;
+    let url=$("pUrl").value.trim(); if(url && !/^https:\/\//i.test(url)){ url = /^http:\/\//i.test(url) ? url.replace(/^http:/i,"https:") : "https://"+url; }
+    if(await write(()=>db.collection("posts").add({text,url:url||null,kind:$("pKind").value,by:S.me,likes:[],createdAt:Date.now()}),"Partagé !")){ $("pText").value=""; $("pUrl").value=""; } };
+
+  // ---------- render loop ----------
+  let rq=false, lastCountries="";
+  function renderAll(){
+    if(rq) return; rq=true;
+    requestAnimationFrame(()=>{ rq=false;
+      renderHeader(); renderHero(); renderSavings(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderCountryChips(); renderWho();
+      const cs=T().countries.join(","); if(cs!==lastCountries){ lastCountries=cs; MAP.paintLand(); if(MAP.svg) MAP.fit(true); fillCountrySelect($("sCountry"),$("sCountry").value||T().countries[0]); }
+      if(currentView==="reglages" && !S.settingsDirty) fillSettings();
+    });
+  }
+
+  // ---------- boot ----------
+  fillCountrySelect($("sCountry"), T().countries[0]); setStatus("prevu"); coordText();
+  route(); renderAll();
+  (async()=>{
+    db=window.CapDB||null;
+    if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
+    try{ S.me=localStorage.getItem("capse-device"); if(!S.me){ S.me="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("capse-device",S.me); } }
+    catch(e){ S.me="d_"+Math.random().toString(36).slice(2,12); }
+    const seen=new Set(); const need=5;
+    const timer=setTimeout(()=>{ if(seen.size<need) notice("Les données mettent du temps à arriver. Vérifie ta connexion, la page se mettra à jour toute seule."); },10000);
+    const once=(k,snap)=>{ if(!snap.metadata.fromCache && !seen.has(k)){ seen.add(k); if(seen.size>=need){ clearTimeout(timer); if(/^(Les données|Impossible)/.test($("notice").textContent)) notice(""); } } };
+    const onErr=e=>{ clearTimeout(timer); if(e.code==="no_db") notice("La base de données n'est pas encore branchée : dans Vercel, ouvre le projet, onglet Storage, ajoute Upstash Redis puis redéploie."); else if(seen.size<need) notice("Impossible de joindre le serveur pour l'instant. La page réessaie toute seule."); };
+    db.doc("trip/main").onSnapshot(s=>{ S.tripDoc=s.exists?s.data():null; once("t",s); renderAll(); },onErr);
+    db.collection("goals").onSnapshot(q=>{ S.goals=q.docs.map(d=>({id:d.id,...d.data()})); once("g",q); renderAll(); },onErr);
+    db.collection("stops").onSnapshot(q=>{ S.stops=q.docs.map(d=>({id:d.id,...d.data()})); once("s",q); renderAll(); },onErr);
+    db.collection("posts").onSnapshot(q=>{ S.posts=q.docs.map(d=>({id:d.id,...d.data()})); once("p",q); renderAll(); },onErr);
+    db.collection("savings").onSnapshot(q=>{ const o={}; q.docs.forEach(d=>o[d.id]=d.data()); S.savings=o; once("v",q); renderAll(); },onErr);
+  })();
+})();
+</script>
+</body>
+</html>
