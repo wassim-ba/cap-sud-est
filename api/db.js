@@ -1,7 +1,7 @@
 import seed from "../lib/seed.js";
 import { getStore } from "../lib/store.js";
 
-const COLS = ["trip", "goals", "stops", "posts", "savings"];
+const COLS = ["trip", "goals", "stops", "posts", "savings", "photos", "wishes", "comments"];
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BYTES = 64 * 1024;
 

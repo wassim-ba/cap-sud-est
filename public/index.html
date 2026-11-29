@@ -237,6 +237,44 @@ textarea{resize:vertical;min-height:70px}
 .mini-post .avatar{width:26px;height:26px;font-size:.75rem}
 .mini-post .txt{overflow-wrap:anywhere;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* wall: likes & comments */
+.wallnav{margin-bottom:14px;display:flex;flex-wrap:wrap}
+.likers{font-size:.78rem;color:var(--muted)}
+.thread{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.cmt{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;font-size:.9rem}
+.cmt .avatar{width:22px;height:22px;font-size:.7rem}
+.cmt b{font-weight:600;margin-right:6px}
+.cmt .when{font-size:.75rem;color:var(--muted);margin-left:6px}
+.cmt p{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.cmtform{display:flex;gap:6px}
+.cmtform input{padding:7px 10px;font-size:.9rem}
+/* moodboard */
+.filebtn{display:inline-flex;align-items:center;cursor:pointer}
+.mood{columns:3 220px;column-gap:12px}
+.ph{break-inside:avoid;margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ph img{display:block;width:100%;height:auto;cursor:zoom-in;background:var(--sunk);min-height:80px}
+.ph figcaption{padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.ph .cap{overflow-wrap:anywhere}
+.ph .meta{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.78rem}
+.ph .meta .sp{flex:1}
+.viewer{position:fixed;inset:0;z-index:30;background:rgba(6,16,14,.88);display:flex;align-items:center;justify-content:center;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.viewer-inner{background:var(--surface);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 320px;max-width:1100px;width:100%;max-height:100%;position:relative}
+.viewer img{width:100%;height:100%;max-height:calc(100vh - 40px);object-fit:contain;background:#000;display:block}
+.viewer-side{padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:0}
+.viewer-close{position:absolute;right:8px;top:8px;background:var(--surface);z-index:1;font-size:1rem}
+@media (max-width:760px){.viewer-inner{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:auto}.viewer img{max-height:55vh}}
+/* wishes */
+.wishes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.wish{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.wish:first-child{border-top:0}
+.wish .t{font-weight:500;overflow-wrap:anywhere}
+.wish .sub{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.wish .tools{display:flex;gap:4px;align-items:center}
+.metoo[aria-pressed="true"]{background:var(--jade);color:var(--on-jade)}
+.common{background:var(--jade-soft);border-color:transparent}
+.common .wish{border-color:rgba(15,107,90,.18)}
+
 /* settings */
 .settings section{display:flex;flex-direction:column;gap:10px;padding-block:6px 16px;border-bottom:1px solid var(--line)}
 .settings section:last-of-type{border-bottom:0}
@@ -412,8 +450,14 @@ textarea{resize:vertical;min-height:70px}
 
   <!-- PARTAGES -->
   <section class="view" id="v-partages" hidden>
-    <div class="grid">
-      <div class="card c12">
+    <div class="wallnav seg" role="group" aria-label="Partie du mur">
+      <button type="button" data-w="liens" aria-pressed="true">Liens &amp; idées</button>
+      <button type="button" data-w="photos" aria-pressed="false">Moodboard</button>
+      <button type="button" data-w="envies" aria-pressed="false">Nos envies</button>
+    </div>
+
+    <div id="w-liens">
+      <div class="card">
         <h2>Le mur</h2>
         <form id="postForm" style="display:flex;flex-direction:column;gap:8px">
           <textarea id="pText" placeholder="Une idée, un spot, une vidéo, un resto de street food…" maxlength="1000" required aria-label="Message"></textarea>
@@ -425,9 +469,59 @@ textarea{resize:vertical;min-height:70px}
         </form>
         <div class="chips" id="postFilters"></div>
       </div>
+      <div class="posts" id="posts" style="margin-top:14px"></div>
     </div>
-    <div class="posts" id="posts" style="margin-top:14px"></div>
+
+    <div id="w-photos" hidden>
+      <div class="card">
+        <div class="card-head"><h2>Moodboard</h2><span class="muted num" id="photoCount"></span></div>
+        <form id="photoForm" style="display:flex;flex-direction:column;gap:8px">
+          <div class="row">
+            <label class="btn alt filebtn" for="phFile">Choisir des photos</label>
+            <input type="file" id="phFile" accept="image/*" multiple hidden>
+            <span class="muted" style="align-self:center">ou</span>
+            <input type="url" id="phUrl" class="grow" placeholder="Lien d'une image https://…jpg" aria-label="Lien d'une image">
+          </div>
+          <div class="row">
+            <input type="text" id="phCaption" class="grow" maxlength="140" placeholder="Légende (ex. Plage de Railay au coucher du soleil)" aria-label="Légende">
+            <select id="phCountry" style="flex:0 1 170px" aria-label="Pays"></select>
+            <button class="btn" type="submit" id="phSubmit">Ajouter</button>
+          </div>
+          <div class="muted" id="phStatus" style="font-size:.85rem"></div>
+        </form>
+        <div class="chips" id="photoFilters"></div>
+      </div>
+      <div class="mood" id="mood" style="margin-top:14px"></div>
+    </div>
+
+    <div id="w-envies" hidden>
+      <div class="card">
+        <h2>Nos envies</h2>
+        <form id="wishForm" class="row">
+          <input type="text" id="wText" class="grow" maxlength="140" placeholder="Ce que je veux absolument faire (ex. cours de cuisine thaï)" required aria-label="Envie">
+          <select id="wCountry" style="flex:0 1 170px" aria-label="Pays"></select>
+          <button class="btn" type="submit">Ajouter mon envie</button>
+        </form>
+        <div class="muted" id="wishWho" style="font-size:.85rem"></div>
+      </div>
+      <div class="card common" style="margin-top:14px">
+        <div class="card-head"><h2>En commun</h2><span class="muted num" id="commonCount"></span></div>
+        <ul class="wishes" id="wishCommon"></ul>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="card c6"><h3 id="wishT0Title">Les envies de Wass</h3><ul class="wishes" id="wishT0"></ul></div>
+        <div class="card c6"><h3 id="wishT1Title">Les envies de Mélina</h3><ul class="wishes" id="wishT1"></ul></div>
+      </div>
+    </div>
   </section>
+
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Photo">
+    <div class="viewer-inner">
+      <button class="iconbtn viewer-close" type="button" id="viewerClose" aria-label="Fermer">✕</button>
+      <img id="viewerImg" alt="">
+      <div class="viewer-side" id="viewerSide"></div>
+    </div>
+  </div>
 
   <!-- RÉGLAGES -->
   <section class="view" id="v-reglages" hidden>
@@ -516,7 +610,7 @@ textarea{resize:vertical;min-height:70px}
   const cname = a2 => { if(!a2) return "?"; try{ return (regionNames&&regionNames.of(a2))||a2; }catch(e){ return a2; } };
 
   // ---------- state ----------
-  const S = { tripDoc:null, goals:[], stops:[], posts:[], savings:{}, me:null, canWrite:true,
+  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], savings:{}, me:null, canWrite:true,
     goalFilter:"Tout", postFilter:"Tout", confirm:null, editGoal:null, editStop:null,
     draft:{lat:null,lon:null,src:null,status:"prevu"}, mapCountry:"all", mapStatus:"all", sel:null, settingsDirty:false, rates:null };
   let db=null, user=null;
@@ -874,34 +968,205 @@ textarea{resize:vertical;min-height:70px}
       onclick:()=>{ S.mapStatus=v; renderMapFilters(); renderStops(); }})));
   }
 
-  // ---------- posts ----------
+  // ---------- social: likes & comments (shared by links and photos) ----------
+  ICON.chat='<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
+  ICON.send='<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>';
+  S.open=new Set(); S.drafts={}; S.viewer=null; S.wall="liens"; S.photoFilter="all"; S.pending=[];
+  const commentsFor = target => S.comments.filter(c=>c.target===target).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  function likeButton(col, item){
+    const liked=(item.likes||[]).includes(S.me);
+    return h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(liked),"aria-label":liked?"Retirer le j'aime":"J'aime",
+      onclick:()=>{ if(!S.me) return; const likes=new Set(item.likes||[]); liked?likes.delete(S.me):likes.add(S.me); write(()=>db.doc(col+"/"+item.id).update({likes:[...likes]})); }},
+      svg(ICON.heart), String((item.likes||[]).length||""));
+  }
+  function likersLine(item){
+    const names=[...new Set((item.likes||[]).map(id=>who(id).name))];
+    if(!names.length) return null;
+    return h("div",{class:"likers",text:"Aimé par "+(names.length>1? names.slice(0,-1).join(", ")+" et "+names[names.length-1] : names[0])});
+  }
+  function commentButton(target, onclick){
+    const n=commentsFor(target).length;
+    return h("button",{class:"iconbtn",type:"button","aria-label":"Commentaires","aria-expanded":String(S.open.has(target)),onclick},svg(ICON.chat),n?String(n):null);
+  }
+  function thread(target, rerender){
+    const box=h("div",{class:"thread"});
+    commentsFor(target).forEach(c=>{
+      const w=who(c.by), key="c:"+c.id, confirming=S.confirm===key;
+      box.append(h("div",{class:"cmt"}, avatar(w.cls,w.name),
+        h("div",{style:"min-width:0"},h("p",null,h("b",{text:w.name}),c.text),h("span",{class:"when",text:ago(c.createdAt||Date.now())})),
+        c.by===S.me? h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer le commentaire",onclick:()=>armDelete(key,()=>write(()=>db.doc("comments/"+c.id).delete()),rerender)},svg(ICON.trash),confirming?"Sûr ?":null):null));
+    });
+    const input=h("input",{type:"text",maxlength:"500",placeholder:"Écrire un commentaire…","aria-label":"Commentaire","data-draft":target,value:S.drafts[target]||"",
+      oninput:e=>{ S.drafts[target]=e.target.value; }});
+    box.append(h("form",{class:"cmtform",onsubmit:async e=>{ e.preventDefault(); const text=(S.drafts[target]||"").trim(); if(!text) return;
+      S.drafts[target]=""; input.value="";
+      if(!await write(()=>db.collection("comments").add({target,text,by:S.me,createdAt:Date.now()}))){ S.drafts[target]=text; input.value=text; } }},
+      input, h("button",{class:"iconbtn",type:"submit","aria-label":"Envoyer"},svg(ICON.send))));
+    return box;
+  }
+  async function deleteComments(target){ for(const c of commentsFor(target)){ try{ await db.doc("comments/"+c.id).delete(); }catch(e){} } }
+
+  // ---------- links wall ----------
   function postCard(p){
-    const url=safeUrl(p.url), liked=(p.likes||[]).includes(S.me), w=who(p.by), key="p:"+p.id, confirming=S.confirm===key;
+    const url=safeUrl(p.url), w=who(p.by), key="p:"+p.id, confirming=S.confirm===key, target="posts/"+p.id;
     return h("article",{class:"post"},
       h("div",{class:"chips"},h("span",{class:"chip mango",text:p.kind||"Idée"})),
       h("div",{class:"txt",text:p.text}),
       url? h("a",{class:"url",href:url,target:"_blank",rel:"noopener noreferrer",text:url.replace(/^https:\/\/(www\.)?/,"").slice(0,60)}):null,
+      likersLine(p),
       h("footer",null, avatar(w.cls,w.name), h("span",{text:`${w.name} · ${ago(p.createdAt||Date.now())}`}), h("span",{class:"sp"}),
-        h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(liked),"aria-label":liked?"Retirer le j'aime":"J'aime",
-          onclick:()=>{ if(!S.me) return; const likes=new Set(p.likes||[]); liked?likes.delete(S.me):likes.add(S.me); write(()=>db.doc("posts/"+p.id).update({likes:[...likes]})); }},
-          svg(ICON.heart), String((p.likes||[]).length||"")),
-        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("posts/"+p.id).delete(),"Partage supprimé"),renderPosts)},svg(ICON.trash),confirming?"Sûr ?":null)));
+        likeButton("posts",p),
+        commentButton(target,()=>{ S.open.has(target)?S.open.delete(target):S.open.add(target); renderPosts(); }),
+        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,async()=>{ if(await write(()=>db.doc("posts/"+p.id).delete(),"Partage supprimé")) deleteComments(target); },renderPosts)},svg(ICON.trash),confirming?"Sûr ?":null)),
+      S.open.has(target)? thread(target,renderPosts):null);
   }
   function renderPosts(){
     const t=T(), pk=$("pKind"), keep=pk.value; pk.replaceChildren(); t.postKinds.forEach(k=>pk.append(h("option",{value:k,text:k}))); if(t.postKinds.includes(keep)) pk.value=keep;
     const posts=[...S.posts].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    $("sPosts").textContent=posts.length;
+    $("sPosts").textContent=posts.length+S.photos.length;
     const fl=$("postFilters"); fl.replaceChildren();
     ["Tout",...t.postKinds].forEach(k=>fl.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.postFilter===k),text:k,onclick:()=>{S.postFilter=k;renderPosts();}})));
     const shown=S.postFilter==="Tout"?posts:posts.filter(p=>(p.kind||"Idée")===S.postFilter);
     const box=$("posts"); box.replaceChildren();
     shown.forEach(p=>box.append(postCard(p)));
     if(!shown.length) box.append(h("div",{class:"empty",text:"Le mur est vide. Partagez une première idée : un spot de plongée, une vidéo, un hostel repéré…"}));
+    // overview: latest links, photos and comments together
     const lt=$("latestPosts"); lt.replaceChildren();
-    posts.slice(0,4).forEach(p=>{ const w=who(p.by); lt.append(h("div",{class:"mini-post"},avatar(w.cls,w.name),
-      h("div",{style:"min-width:0"},h("div",{class:"txt",text:p.text}),h("div",{class:"muted",style:"font-size:.78rem",text:`${p.kind||"Idée"} · ${w.name} · ${ago(p.createdAt||Date.now())}`})))); });
-    if(!posts.length) lt.append(h("div",{class:"empty",text:"Rien de partagé pour l'instant. Le mur est dans l'onglet Partages."}));
+    const feed=[...posts.map(p=>({ts:p.createdAt,by:p.by,text:p.text,label:p.kind||"Idée"})),
+      ...S.photos.map(ph=>({ts:ph.createdAt,by:ph.by,text:ph.caption||"Nouvelle photo",label:"Moodboard"})),
+      ...S.comments.map(c=>({ts:c.createdAt,by:c.by,text:"« "+c.text+" »",label:"Commentaire"}))].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5);
+    feed.forEach(f=>{ const w=who(f.by); lt.append(h("div",{class:"mini-post"},avatar(w.cls,w.name),
+      h("div",{style:"min-width:0"},h("div",{class:"txt",text:f.text}),h("div",{class:"muted",style:"font-size:.78rem",text:`${f.label} · ${w.name} · ${ago(f.ts||Date.now())}`})))); });
+    if(!feed.length) lt.append(h("div",{class:"empty",text:"Rien de partagé pour l'instant. Le mur est dans l'onglet Partages."}));
   }
+
+  // ---------- wall navigation ----------
+  function setWall(w){ S.wall=w; document.querySelectorAll(".wallnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.w===w))); ["liens","photos","envies"].forEach(x=>$("w-"+x).hidden=x!==w); try{ localStorage.setItem("capse-wall",w); }catch(e){} }
+  document.querySelectorAll(".wallnav button").forEach(b=>b.onclick=()=>setWall(b.dataset.w));
+  try{ const w=localStorage.getItem("capse-wall"); if(w) setWall(w); }catch(e){}
+  function fillOptionalCountry(sel){ const keep=sel.value; sel.replaceChildren(h("option",{value:"",text:"Pays (optionnel)"})); T().countries.forEach(c=>sel.append(h("option",{value:c,text:cname(c)}))); sel.value=T().countries.includes(keep)?keep:""; }
+
+  // ---------- moodboard ----------
+  function photoCard(ph){
+    const w=who(ph.by), key="ph:"+ph.id, confirming=S.confirm===key, target="photos/"+ph.id, src=photoSrc(ph);
+    return h("figure",{class:"ph"},
+      src? h("img",{src,alt:ph.caption||"Photo du moodboard",loading:"lazy",onclick:()=>openViewer(ph.id)}) : h("div",{class:"empty",text:"Image indisponible"}),
+      h("figcaption",null,
+        ph.caption? h("div",{class:"cap",text:ph.caption}):null,
+        ph.cc? h("div",{class:"chips"},h("span",{class:"chip mango",text:cname(ph.cc)})):null,
+        likersLine(ph),
+        h("div",{class:"meta"}, avatar(w.cls,w.name), h("span",{text:w.name}), h("span",{class:"sp"}),
+          likeButton("photos",ph), commentButton(target,()=>openViewer(ph.id)),
+          h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer la photo",onclick:()=>armDelete(key,()=>deletePhoto(ph),renderPhotos)},svg(ICON.trash),confirming?"Sûr ?":null))));
+  }
+  const photoSrc = ph => ph.blob ? "/api/photo?id="+encodeURIComponent(ph.blob) : safeUrl(ph.src);
+  async function deletePhoto(ph){
+    if(!await write(()=>db.doc("photos/"+ph.id).delete(),"Photo supprimée")) return;
+    if(ph.blob) fetch("/api/photo?id="+encodeURIComponent(ph.blob),{method:"DELETE"}).catch(()=>{});
+    deleteComments("photos/"+ph.id);
+    if(S.viewer===ph.id) closeViewer();
+  }
+  function renderPhotos(){
+    fillOptionalCountry($("phCountry"));
+    const photos=[...S.photos].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    $("photoCount").textContent=photos.length? photos.length+" photo"+(photos.length>1?"s":""):"";
+    const present=[...new Set(photos.map(p=>p.cc).filter(Boolean))];
+    if(S.photoFilter!=="all" && !present.includes(S.photoFilter)) S.photoFilter="all";
+    const fl=$("photoFilters"); fl.replaceChildren();
+    if(present.length) [["all","Toutes"],...present.map(c=>[c,cname(c)])].forEach(([v,l])=>fl.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.photoFilter===v),text:l,onclick:()=>{S.photoFilter=v;renderPhotos();}})));
+    const shown=S.photoFilter==="all"?photos:photos.filter(p=>p.cc===S.photoFilter);
+    const box=$("mood"); box.replaceChildren(...shown.map(photoCard));
+    if(!shown.length) box.append(h("div",{class:"empty",style:"column-span:all",text:"Pas encore de photo. Ajoutez des plages, des plats, des temples ou des hôtels qui vous font rêver."}));
+    if(S.viewer) renderViewer();
+  }
+  function openViewer(id){ S.viewer=id; S.open.add("photos/"+id); renderViewer(); $("viewer").hidden=false; document.body.style.overflow="hidden"; }
+  function closeViewer(){ S.viewer=null; $("viewer").hidden=true; document.body.style.overflow=""; }
+  function renderViewer(){
+    const ph=S.photos.find(p=>p.id===S.viewer); if(!ph){ closeViewer(); return; }
+    const w=who(ph.by), img=$("viewerImg"), src=photoSrc(ph)||""; if(img.getAttribute("src")!==src) img.src=src; img.alt=ph.caption||"Photo du moodboard";
+    $("viewerSide").replaceChildren(
+      ph.caption? h("h3",{text:ph.caption}):null,
+      h("div",{class:"chips"}, ph.cc? h("span",{class:"chip mango",text:cname(ph.cc)}):null, h("span",{class:"chip",text:`${w.name} · ${ago(ph.createdAt||Date.now())}`})),
+      h("div",{class:"row",style:"align-items:center"}, likeButton("photos",ph), likersLine(ph)),
+      thread("photos/"+ph.id, renderViewer));
+  }
+  $("viewerClose").onclick=closeViewer;
+  $("viewer").addEventListener("click",e=>{ if(e.target.id==="viewer") closeViewer(); });
+  addEventListener("keydown",e=>{ if(e.key==="Escape" && S.viewer) closeViewer(); });
+
+  async function shrink(file){
+    const MAX=1600;
+    let src; try{ src=await createImageBitmap(file,{imageOrientation:"from-image"}); }
+    catch(e){ src=await new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ko(new Error("decode")); im.src=URL.createObjectURL(file); }); }
+    const w=src.width, hh=src.height, k=Math.min(1,MAX/Math.max(w,hh));
+    const c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(hh*k);
+    c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+    const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.82));
+    return await new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
+  }
+  $("phFile").addEventListener("change",()=>{ S.pending=[...$("phFile").files]; $("phStatus").textContent = S.pending.length? `${S.pending.length} photo${S.pending.length>1?"s":""} prête${S.pending.length>1?"s":""}. Ajoute une légende si tu veux, puis « Ajouter ».` : ""; });
+  $("photoForm").onsubmit=async e=>{ e.preventDefault();
+    if(!db){ toast("Le dashboard n'est pas encore connecté à sa base de données."); return; }
+    const caption=$("phCaption").value.trim(), cc=$("phCountry").value||null, files=S.pending.slice();
+    let url=$("phUrl").value.trim();
+    if(!files.length && !url){ toast("Choisis une photo ou colle le lien d'une image."); return; }
+    $("phSubmit").disabled=true; let added=0;
+    try{
+      for(const [i,f] of files.entries()){
+        $("phStatus").textContent=`Envoi de la photo ${i+1} sur ${files.length}…`;
+        try{
+          const data=await shrink(f);
+          const r=await fetch("/api/photo",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({data,mime:"image/jpeg"})});
+          const j=await r.json().catch(()=>({}));
+          if(!r.ok) throw new Error(j.error||"upload");
+          if(await write(()=>db.collection("photos").add({blob:j.id,caption,cc,by:S.me,likes:[],createdAt:Date.now()}))) added++;
+        }catch(err){ toast(`La photo « ${f.name} » n'a pas pu être envoyée${err&&err.message&&err.message!=="upload"&&err.message!=="decode"?" : "+err.message:"."}`); }
+      }
+      if(url){ if(!/^https:\/\//i.test(url)) url=url.replace(/^http:/i,"https:"); if(!/^https:\/\//i.test(url)) url="https://"+url;
+        if(await write(()=>db.collection("photos").add({src:url,caption,cc,by:S.me,likes:[],createdAt:Date.now()}))) added++; }
+    } finally {
+      $("phSubmit").disabled=false;
+      if(added){ toast(added>1?`${added} photos ajoutées`:"Photo ajoutée"); $("phCaption").value=""; $("phUrl").value=""; $("phFile").value=""; S.pending=[]; }
+      $("phStatus").textContent="";
+    }
+  };
+
+  // ---------- wishes ----------
+  function wishItem(wi, mode){
+    const mine=myIdx(), me = mine==null?null:"t"+mine, also=wi.also||{}, key="w:"+wi.id, confirming=S.confirm===key;
+    const ownerName=tName(wi.owner==="t1"?1:0), otherKey=wi.owner==="t1"?"t0":"t1";
+    return h("li",{class:"wish"},
+      h("div",{style:"min-width:0"},
+        h("div",{class:"t",text:wi.text}),
+        h("div",{class:"sub"}, wi.cc? h("span",{class:"chip mango",text:cname(wi.cc)}):null,
+          mode==="common"? h("span",{class:"chip jade",text:`Idée de ${ownerName}`}):null)),
+      h("div",{class:"tools"},
+        me && me!==wi.owner && mode!=="common"? h("button",{class:"btn sm ghost metoo",type:"button","aria-pressed":"false",text:"Moi aussi !",
+          onclick:()=>write(()=>db.doc("wishes/"+wi.id).update({also:{[me]:true}}),"Envie en commun !")}):null,
+        mode==="common" && me && me!==wi.owner? h("button",{class:"iconbtn",type:"button",text:"Retirer mon +1",onclick:()=>write(()=>db.doc("wishes/"+wi.id).update({also:{[otherKey]:false}}))}):null,
+        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer l'envie",onclick:()=>armDelete(key,()=>write(()=>db.doc("wishes/"+wi.id).delete(),"Envie supprimée"),renderWishes)},svg(ICON.trash),confirming?"Sûr ?":null)));
+  }
+  function renderWishes(){
+    fillOptionalCountry($("wCountry"));
+    const mine=myIdx();
+    $("wishWho").textContent = mine==null ? "Choisis d'abord qui tu es (bandeau en haut ou Réglages) pour ajouter tes envies." : `Tu ajoutes tes envies en tant que ${tName(mine)}. Clique sur « Moi aussi ! » sur celles de ${tName(1-mine)} qui te tentent.`;
+    const all=[...S.wishes].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    const isCommon=wi=>{ const a=wi.also||{}; return !!(a.t0&&a.t1); };
+    const common=all.filter(isCommon);
+    $("commonCount").textContent=common.length? String(common.length):"";
+    $("wishCommon").replaceChildren(...common.map(wi=>wishItem(wi,"common")));
+    if(!common.length) $("wishCommon").append(h("li",{class:"empty",text:"Quand l'une de vous clique « Moi aussi ! » sur une envie de l'autre, elle arrive ici."}));
+    [0,1].forEach(i=>{
+      $("wishT"+i+"Title").textContent=`Les envies de ${tName(i)}`;
+      const list=all.filter(wi=>(wi.owner||"t0")==="t"+i && !isCommon(wi));
+      $("wishT"+i).replaceChildren(...list.map(wi=>wishItem(wi,"own")));
+      if(!list.length) $("wishT"+i).append(h("li",{class:"empty",text:`Pas encore d'envie pour ${tName(i)}.`}));
+    });
+  }
+  $("wishForm").onsubmit=async e=>{ e.preventDefault(); const text=$("wText").value.trim(); if(!text) return;
+    const mine=myIdx(); if(mine==null){ toast("Dis d'abord qui tu es : Wass ou Mélina."); return; }
+    const owner="t"+mine;
+    if(await write(()=>db.collection("wishes").add({text,cc:$("wCountry").value||null,owner,also:{[owner]:true},by:S.me,createdAt:Date.now()}),"Envie ajoutée")) $("wText").value=""; };
 
   // ---------- settings ----------
   function fillCountryAdd(){ const sel=$("rAddCountry"); const t=T(); sel.replaceChildren(h("option",{value:"",text:"Choisir un pays…"}));
@@ -991,9 +1256,11 @@ textarea{resize:vertical;min-height:70px}
   function renderAll(){
     if(rq) return; rq=true;
     requestAnimationFrame(()=>{ rq=false;
-      renderHeader(); renderHero(); renderSavings(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderCountryChips(); renderWho();
+      const ae=document.activeElement, draftKey=ae&&ae.dataset?ae.dataset.draft:null;
+      renderHeader(); renderHero(); renderSavings(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderPhotos(); renderWishes(); renderCountryChips(); renderWho();
       const cs=T().countries.join(","); if(cs!==lastCountries){ lastCountries=cs; MAP.paintLand(); if(MAP.svg) MAP.fit(true); fillCountrySelect($("sCountry"),$("sCountry").value||T().countries[0]); }
       if(currentView==="reglages" && !S.settingsDirty) fillSettings();
+      if(draftKey){ const el=[...document.querySelectorAll("[data-draft]")].find(x=>x.dataset.draft===draftKey); if(el){ el.focus(); const n=el.value.length; try{ el.setSelectionRange(n,n); }catch(e){} } }
     });
   }
 
@@ -1005,7 +1272,7 @@ textarea{resize:vertical;min-height:70px}
     if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
     try{ S.me=localStorage.getItem("capse-device"); if(!S.me){ S.me="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("capse-device",S.me); } }
     catch(e){ S.me="d_"+Math.random().toString(36).slice(2,12); }
-    const seen=new Set(); const need=5;
+    const seen=new Set(); const need=8;
     const timer=setTimeout(()=>{ if(seen.size<need) notice("Les données mettent du temps à arriver. Vérifie ta connexion, la page se mettra à jour toute seule."); },10000);
     const once=(k,snap)=>{ if(!snap.metadata.fromCache && !seen.has(k)){ seen.add(k); if(seen.size>=need){ clearTimeout(timer); if(/^(Les données|Impossible)/.test($("notice").textContent)) notice(""); } } };
     const onErr=e=>{ clearTimeout(timer); if(e.code==="no_db") notice("La base de données n'est pas encore branchée : dans Vercel, ouvre le projet, onglet Storage, ajoute Upstash Redis puis redéploie."); else if(seen.size<need) notice("Impossible de joindre le serveur pour l'instant. La page réessaie toute seule."); };
@@ -1013,6 +1280,9 @@ textarea{resize:vertical;min-height:70px}
     db.collection("goals").onSnapshot(q=>{ S.goals=q.docs.map(d=>({id:d.id,...d.data()})); once("g",q); renderAll(); },onErr);
     db.collection("stops").onSnapshot(q=>{ S.stops=q.docs.map(d=>({id:d.id,...d.data()})); once("s",q); renderAll(); },onErr);
     db.collection("posts").onSnapshot(q=>{ S.posts=q.docs.map(d=>({id:d.id,...d.data()})); once("p",q); renderAll(); },onErr);
+    db.collection("photos").onSnapshot(q=>{ S.photos=q.docs.map(d=>({id:d.id,...d.data()})); once("ph",q); renderAll(); },onErr);
+    db.collection("wishes").onSnapshot(q=>{ S.wishes=q.docs.map(d=>({id:d.id,...d.data()})); once("w",q); renderAll(); },onErr);
+    db.collection("comments").onSnapshot(q=>{ S.comments=q.docs.map(d=>({id:d.id,...d.data()})); once("c",q); renderAll(); },onErr);
     db.collection("savings").onSnapshot(q=>{ const o={}; q.docs.forEach(d=>o[d.id]=d.data()); S.savings=o; once("v",q); renderAll(); },onErr);
   })();
 })();
