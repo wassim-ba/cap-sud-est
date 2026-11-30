@@ -1056,8 +1056,21 @@ textarea{resize:vertical;min-height:70px}
       h("footer",null, avatar(w.cls,w.name), h("span",{text:`${w.name} · ${ago(p.createdAt||Date.now())}`}), h("span",{class:"sp"}),
         likeButton("posts",p),
         commentButton(target,()=>{ S.open.has(target)?S.open.delete(target):S.open.add(target); renderPosts(); }),
+        url? h("button",{class:"iconbtn",type:"button","aria-label":"Réanalyser ce lien",title:"Réanalyser",disabled:S.reanalyzing===p.id||null,onclick:()=>reanalyze(p)},svg(ICON.redo)) : null,
         h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,async()=>{ if(await write(()=>db.doc("posts/"+p.id).delete(),"Partage supprimé")) deleteComments(target); },renderPosts)},svg(ICON.trash),confirming?"Sûr ?":null)),
       S.open.has(target)? thread(target,renderPosts):null);
+  }
+  ICON.redo='<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>';
+  async function reanalyze(p){
+    let key=null; try{ key=localStorage.getItem("capse-share-key"); }catch(e){}
+    if(!key){ toast("Ajoute d'abord la clé de partage dans Réglages."); location.hash="#reglages"; return; }
+    S.reanalyzing=p.id; renderPosts(); toast("Analyse en cours…");
+    try{
+      const r=await fetch("/api/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,reanalyze:p.id})});
+      const j=await r.json().catch(()=>({}));
+      toast(r.ok&&j.ok ? (j.analysed? "Réanalysé : "+(j.title||j.kind) : "Toujours pas d'aperçu pour ce lien.") : (j.message||"La réanalyse a échoué."));
+    }catch(e){ toast("La réanalyse a échoué. Vérifie ta connexion."); }
+    S.reanalyzing=null; renderPosts();
   }
   async function addPostToMap(p){
     const order=S.stops.reduce((m,s)=>Math.max(m,s.order||0),0)+1;

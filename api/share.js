@@ -34,15 +34,24 @@ export default async function handler(req, res) {
   if (!store) return res.status(500).json({ ok: false, message: "Aucune base de données n'est branchée." });
 
   const text = [field("title"), field("text")].filter(Boolean).join("\n").slice(0, 2000);
-  const url = extractUrl(field("url")) || extractUrl(text);
-  const note = (url ? text.replace(url, "") : text).trim().slice(0, 500);
-  if (!url && !note) return res.status(400).json({ ok: false, message: "Rien à partager : envoie un lien ou un texte." });
+  let url = extractUrl(field("url")) || extractUrl(text);
+  let note = (url ? text.replace(url, "") : text).trim().slice(0, 500);
+  if (!url && !note && !field("reanalyze")) return res.status(400).json({ ok: false, message: "Rien à partager : envoie un lien ou un texte." });
 
   try {
     await store.ensureSeed(seed, COLS);
     const all = await store.all(COLS);
 
-    if (url) {
+    // "Réanalyser": redo the preview and the analysis of a post already on the wall.
+    const redoId = field("reanalyze");
+    const redo = redoId && all.posts[redoId] ? all.posts[redoId] : null;
+    if (redoId && !redo) return res.status(404).json({ ok: false, message: "Ce post n'existe plus." });
+    if (redo) {
+      url = url || redo.url || null;
+      note = note || redo.note || (redo.ai ? "" : redo.url ? "" : redo.text) || "";
+    }
+
+    if (url && !redo) {
       const dup = Object.entries(all.posts).find(([, p]) => p.url === url);
       if (dup) return res.json({ ok: true, duplicate: true, id: dup[0], message: `Déjà sur le mur : ${dup[1].title || dup[1].text}` });
     }
@@ -82,7 +91,12 @@ export default async function handler(req, res) {
       source: "share",
       createdAt: Date.now(),
     };
-    const id = Date.now().toString(36) + crypto.randomBytes(4).toString("hex");
+    if (redo) {
+      // keep who shared it, when, and the reactions
+      Object.assign(post, { owner: redo.owner ?? post.owner, by: redo.by ?? null, likes: redo.likes || [], createdAt: redo.createdAt || post.createdAt, source: redo.source || post.source });
+      if (!note && redo.note) post.note = redo.note;
+    }
+    const id = redo ? redoId : Date.now().toString(36) + crypto.randomBytes(4).toString("hex");
     await store.put("posts", id, post);
     await store.bump();
 
