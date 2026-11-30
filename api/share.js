@@ -35,6 +35,11 @@ export default async function handler(req, res) {
 
   const text = [field("title"), field("text")].filter(Boolean).join("\n").slice(0, 2000);
   let url = extractUrl(field("url")) || extractUrl(text);
+  if (field("debug") === "1" && url) {
+    const trace = [];
+    const preview = await fetchPreview(url, trace);
+    return res.json({ ok: true, preview, trace });
+  }
   let note = (url ? text.replace(url, "") : text).trim().slice(0, 500);
   if (!url && !note && !field("reanalyze")) return res.status(400).json({ ok: false, message: "Rien à partager : envoie un lien ou un texte." });
 
