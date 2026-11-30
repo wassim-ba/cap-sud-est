@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5a">
+<title>Partager sur Cap Sud-Est</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#eef3ef;--surface:#fff;--ink:#10302a;--muted:#56706a;--jade:#0f6b5a;--line:#cfdcd4;--bad:#b3312c}
+@media (prefers-color-scheme: dark){:root{--bg:#0c1715;--surface:#13221f;--ink:#e4f0ec;--muted:#93aca5;--jade:#4cc3a5;--line:#27403a;--bad:#ef7b74;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;
+  padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px}
+h1{font-size:1.25rem;margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.err{color:var(--bad)}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button,a.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--jade);color:#fff;text-decoration:none;text-align:center;cursor:pointer}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--jade);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.link{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <h1>Partage vers Cap Sud-Est</h1>
+  <p class="muted">Préparation…</p>
+</main>
+<script>
+(() => {
+  const card = document.getElementById("card");
+  const q = new URLSearchParams(location.search);
+  const shared = { url: q.get("url") || "", text: q.get("text") || "", title: q.get("title") || "" };
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach((k) => e.append(k)); return e; };
+  const show = (...nodes) => card.replaceChildren(el("h1", { textContent: "Partage vers Cap Sud-Est" }), ...nodes);
+
+  function askKey(message) {
+    const input = el("input", { type: "password", placeholder: "Clé de partage", autocomplete: "off", id: "key" });
+    const form = el("form", {}, input, el("button", { type: "submit", textContent: "Enregistrer et partager" }));
+    form.style.cssText = "display:flex;flex-direction:column;gap:10px";
+    form.onsubmit = (e) => { e.preventDefault(); if (input.value.trim()) { set("capse-share-key", input.value.trim()); send(); } };
+    show(el("p", { className: message ? "err" : "muted", textContent: message || "Entre la clé de partage une fois sur cet appareil. Elle est dans Vercel, variable SHARE_KEY." }), form);
+    input.focus();
+  }
+
+  async function send() {
+    const key = get("capse-share-key");
+    if (!key) return askKey();
+    if (!shared.url && !shared.text && !shared.title) {
+      return show(el("p", { className: "muted", textContent: "Rien n'a été partagé. Utilise le bouton Partager d'une appli et choisis Cap Sud-Est." }), el("a", { className: "btn", href: "/#partages", textContent: "Ouvrir le mur" }));
+    }
+    show(el("div", { className: "spin" }), el("p", { className: "muted", textContent: "Analyse en cours… (quelques secondes)" }),
+      el("p", { className: "muted link", textContent: shared.url || shared.text }));
+    try {
+      const r = await fetch("/api/share", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...shared, key, device: get("capse-device") || "" }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401) return askKey("Cette clé est incorrecte. Vérifie-la dans Vercel (SHARE_KEY).");
+      if (!r.ok || !j.ok) throw new Error(j.message || "Le partage a échoué.");
+      show(el("p", { textContent: j.message }),
+        j.summary ? el("p", { className: "muted", textContent: j.summary }) : "",
+        el("a", { className: "btn", href: "/#partages", textContent: "Voir sur le mur" }));
+    } catch (e) {
+      const retry = el("button", { type: "button", textContent: "Réessayer", onclick: send });
+      show(el("p", { className: "err", textContent: e.message || "Le partage a échoué." }), retry);
+    }
+  }
+  send();
+})();
+</script>
+</body>
+</html>

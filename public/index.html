@@ -237,6 +237,14 @@ textarea{resize:vertical;min-height:70px}
 .mini-post .avatar{width:26px;height:26px;font-size:.75rem}
 .mini-post .txt{overflow-wrap:anywhere;font-size:.92rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* shared posts (analysed) */
+.post .thumb{margin:-14px -14px 0;aspect-ratio:16/9;overflow:hidden;background:var(--sunk);border-radius:var(--r) var(--r) 0 0}
+.post .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.post .ttl{font-family:var(--f-display);font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.chip.ai{background:var(--ink);color:var(--bg)}
+.post .note{font-size:.85rem;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.howto{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.howto code,.code{font-family:var(--f-mono);font-size:.82rem;background:var(--sunk);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
 /* wall: likes & comments */
 .wallnav{margin-bottom:14px;display:flex;flex-wrap:wrap}
 .likers{font-size:.78rem;color:var(--muted)}
@@ -567,6 +575,26 @@ textarea{resize:vertical;min-height:70px}
         <div class="label">Taux de change (1 unité de la devise de référence =)</div>
         <div class="rates" id="rRates"></div>
         <div><button class="btn ghost sm" type="button" id="rAddRate">Ajouter une devise</button></div>
+      </section>
+      <section>
+        <h3>Partager depuis les réseaux</h3>
+        <p class="muted" style="margin:0;font-size:.9rem">Envoie un post Instagram, une vidéo TikTok ou un site depuis le bouton Partager du téléphone : il est analysé (catégorie, lieu, pays, résumé) puis ajouté au mur.</p>
+        <label class="field">Clé de partage de cet appareil<input type="password" id="rShareKey" autocomplete="off" placeholder="La valeur de SHARE_KEY dans Vercel"></label>
+        <details>
+          <summary style="cursor:pointer;font-weight:600">Sur iPhone : créer le raccourci « Cap Sud-Est »</summary>
+          <ol class="howto" style="margin-top:8px">
+            <li>Ouvre l'appli <b>Raccourcis</b>, touche <b>+</b>, puis nomme le raccourci <b>Cap Sud-Est</b>.</li>
+            <li>Touche le <b>i</b> (en bas) et active <b>Afficher dans la feuille de partage</b>. Types acceptés : <b>URL</b> et <b>Texte</b>.</li>
+            <li>Ajoute l'action <b>Obtenir le contenu de l'URL</b> avec l'adresse <span class="code" id="shareUrl"></span>. Touche <b>Afficher plus</b> : Méthode <b>POST</b>, Corps de requête <b>JSON</b>, puis ajoute trois champs texte :
+              <span class="code">url</span> = <i>Entrée du raccourci</i>, <span class="code">key</span> = ta clé de partage, <span class="code">who</span> = ton prénom.</li>
+            <li>Ajoute l'action <b>Obtenir la valeur du dictionnaire</b> pour la clé <span class="code">message</span>, puis <b>Afficher la notification</b> avec cette valeur.</li>
+            <li>Dans Instagram ou TikTok : <b>Partager</b> › <b>Cap Sud-Est</b>. La notification dit ce qui a été ajouté.</li>
+          </ol>
+        </details>
+        <details>
+          <summary style="cursor:pointer;font-weight:600">Sur Android</summary>
+          <p class="muted" style="font-size:.9rem">Avec l'appli Cap Sud-Est installée (APK ou « Installer l'application » dans Chrome), choisis <b>Cap Sud-Est</b> dans le menu Partager. La première fois, la page demande la clé de partage.</p>
+        </details>
       </section>
       <section>
         <h3>Listes</h3>
@@ -1007,18 +1035,34 @@ textarea{resize:vertical;min-height:70px}
   async function deleteComments(target){ for(const c of commentsFor(target)){ try{ await db.doc("comments/"+c.id).delete(); }catch(e){} } }
 
   // ---------- links wall ----------
+  const postAuthor = p => (p.owner==="t0"||p.owner==="t1") ? {name:tName(+p.owner.slice(1)),cls:p.owner} : p.source==="share"&&!p.by ? {name:"Partage",cls:"t1"} : who(p.by);
   function postCard(p){
-    const url=safeUrl(p.url), w=who(p.by), key="p:"+p.id, confirming=S.confirm===key, target="posts/"+p.id;
+    const url=safeUrl(p.url), w=postAuthor(p), key="p:"+p.id, confirming=S.confirm===key, target="posts/"+p.id, img=safeUrl(p.image);
+    const onMap = S.stops.some(st=>st.fromPost===p.id);
+    const thumb = img? h("div",{class:"thumb"},h("img",{src:img,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.parentNode.remove()})) : null;
     return h("article",{class:"post"},
-      h("div",{class:"chips"},h("span",{class:"chip mango",text:p.kind||"Idée"})),
+      thumb,
+      h("div",{class:"chips"},h("span",{class:"chip mango",text:p.kind||"Idée"}),
+        p.cc? h("span",{class:"chip jade",text:(p.place?p.place+" · ":"")+cname(p.cc)}) : p.place? h("span",{class:"chip jade",text:p.place}) : null,
+        p.ai? h("span",{class:"chip ai",title:"Catégorie et résumé proposés par l'IA",text:"Analysé"}):null),
+      p.title? h("div",{class:"ttl",text:p.title}):null,
       h("div",{class:"txt",text:p.text}),
-      url? h("a",{class:"url",href:url,target:"_blank",rel:"noopener noreferrer",text:url.replace(/^https:\/\/(www\.)?/,"").slice(0,60)}):null,
+      p.note? h("div",{class:"note",text:"« "+p.note+" »"}):null,
+      (p.tags&&p.tags.length)? h("div",{class:"chips"},p.tags.map(t=>h("span",{class:"chip",text:"#"+t}))):null,
+      url? h("a",{class:"url",href:url,target:"_blank",rel:"noopener noreferrer",text:(p.site?p.site+" · ":"")+url.replace(/^https:\/\/(www\.)?/,"").slice(0,50)}):null,
+      (p.lat!=null&&p.lon!=null)? (onMap? h("span",{class:"muted",style:"font-size:.82rem",text:"Sur la carte"}) :
+        h("button",{class:"btn ghost sm",type:"button",style:"align-self:flex-start",text:"Ajouter à la carte",onclick:()=>addPostToMap(p)})) : null,
       likersLine(p),
       h("footer",null, avatar(w.cls,w.name), h("span",{text:`${w.name} · ${ago(p.createdAt||Date.now())}`}), h("span",{class:"sp"}),
         likeButton("posts",p),
         commentButton(target,()=>{ S.open.has(target)?S.open.delete(target):S.open.add(target); renderPosts(); }),
         h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,async()=>{ if(await write(()=>db.doc("posts/"+p.id).delete(),"Partage supprimé")) deleteComments(target); },renderPosts)},svg(ICON.trash),confirming?"Sûr ?":null)),
       S.open.has(target)? thread(target,renderPosts):null);
+  }
+  async function addPostToMap(p){
+    const order=S.stops.reduce((m,s)=>Math.max(m,s.order||0),0)+1;
+    const ok=await write(()=>db.collection("stops").add({place:p.place||p.title||"Idée",cc:p.cc||null,days:0,note:p.title||p.text.slice(0,120),status:"prevu",visitedOn:null,lat:p.lat,lon:p.lon,order,by:S.me,fromPost:p.id,createdAt:Date.now()}),"Ajouté à la carte (onglet Carte)");
+    if(ok && p.cc && !T().countries.includes(p.cc)) saveTrip({countries:[...T().countries,p.cc]});
   }
   function renderPosts(){
     const t=T(), pk=$("pKind"), keep=pk.value; pk.replaceChildren(); t.postKinds.forEach(k=>pk.append(h("option",{value:k,text:k}))); if(t.postKinds.includes(keep)) pk.value=keep;
@@ -1032,10 +1076,10 @@ textarea{resize:vertical;min-height:70px}
     if(!shown.length) box.append(h("div",{class:"empty",text:"Le mur est vide. Partagez une première idée : un spot de plongée, une vidéo, un hostel repéré…"}));
     // overview: latest links, photos and comments together
     const lt=$("latestPosts"); lt.replaceChildren();
-    const feed=[...posts.map(p=>({ts:p.createdAt,by:p.by,text:p.text,label:p.kind||"Idée"})),
+    const feed=[...posts.map(p=>({ts:p.createdAt,by:p.by,author:postAuthor(p),text:p.title||p.text,label:p.kind||"Idée"})),
       ...S.photos.map(ph=>({ts:ph.createdAt,by:ph.by,text:ph.caption||"Nouvelle photo",label:"Moodboard"})),
       ...S.comments.map(c=>({ts:c.createdAt,by:c.by,text:"« "+c.text+" »",label:"Commentaire"}))].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,5);
-    feed.forEach(f=>{ const w=who(f.by); lt.append(h("div",{class:"mini-post"},avatar(w.cls,w.name),
+    feed.forEach(f=>{ const w=f.author||who(f.by); lt.append(h("div",{class:"mini-post"},avatar(w.cls,w.name),
       h("div",{style:"min-width:0"},h("div",{class:"txt",text:f.text}),h("div",{class:"muted",style:"font-size:.78rem",text:`${f.label} · ${w.name} · ${ago(f.ts||Date.now())}`})))); });
     if(!feed.length) lt.append(h("div",{class:"empty",text:"Rien de partagé pour l'instant. Le mur est dans l'onglet Partages."}));
   }
@@ -1197,12 +1241,14 @@ textarea{resize:vertical;min-height:70px}
     $("rTarget0L").textContent="Objectif d'épargne de "+tName(0); $("rTarget1L").textContent="Objectif d'épargne de "+tName(1);
     $("rCats").value=t.goalCats.join(", "); $("rKinds").value=t.postKinds.join(", ");
     $("rRates").replaceChildren(...(t.rates||[]).map(rateRow));
+    try{ $("rShareKey").value=localStorage.getItem("capse-share-key")||""; }catch(e){}
+    $("shareUrl").textContent=location.origin+"/api/share";
     S.settingsDirty=false; $("rDirty").textContent=""; durationText(); renderWho();
   }
   function renderWho(){ const box=$("whoSettings"); box.replaceChildren(); [0,1].forEach(i=>box.append(h("button",{class:"btn sm "+(myIdx()===i?"":"ghost"),type:"button","aria-pressed":String(myIdx()===i),text:tName(i),onclick:()=>claim(i)})));  }
   function durationText(){ const d=$("rDep").value, r=$("rRet").value; $("rDuration").textContent = d&&r ? (between(d,r)>0? `Durée du voyage : ${between(d,r)} jours.`:"La date de retour doit être après le départ.") : "Ajoute une date de retour pour comparer avec les jours planifiés."; }
   function markDirty(){ S.settingsDirty=true; $("rDirty").textContent="Modifications non enregistrées"; durationText(); }
-  $("settingsForm").addEventListener("input", e=>{ if(e.target.id!=="rAddCountry") markDirty(); });
+  $("settingsForm").addEventListener("input", e=>{ if(e.target.id==="rShareKey"){ try{ localStorage.setItem("capse-share-key",e.target.value.trim()); }catch(err){} return; } if(e.target.id!=="rAddCountry") markDirty(); });
   $("rAddRate").onclick=()=>{ $("rRates").append(rateRow({})); markDirty(); };
   $("rAddCountryBtn").onclick=()=>{ const c=$("rAddCountry").value; if(!c) return; const t=T(); if(t.countries.includes(c)) return; saveTrip({countries:[...t.countries,c]}, cname(c)+" ajouté"); };
   const splitList = s => [...new Set(s.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,20);

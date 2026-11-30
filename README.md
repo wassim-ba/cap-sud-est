@@ -38,3 +38,18 @@ Le dossier `android/` contient une petite appli qui affiche https://wassmel.verc
 - Le contenu vient du site : une mise à jour sur Vercel apparaît dans l'appli sans réinstaller l'APK.
 - L'APK est signé avec une clé de test qui change à chaque compilation. Pour installer une nouvelle version de l'appli, désinstalle d'abord l'ancienne. Les données sont sur le serveur, rien n'est perdu ; il faut juste rechoisir « Wass » ou « Mélina ».
 - Pour changer d'adresse, modifie `HOME` dans `android/app/src/main/java/app/capsudest/MainActivity.java`.
+
+## Partager depuis Instagram, TikTok, YouTube…
+
+Un lien partagé depuis le téléphone est envoyé à `/api/share`. Le serveur lit l'aperçu public du lien (titre, description, image), Claude (`claude-opus-5-5`) dit ce que c'est (catégorie, lieu, pays, résumé en français), puis le post arrive sur le mur. Si un lieu est reconnu, un bouton « Ajouter à la carte » apparaît.
+
+Deux variables à ajouter dans Vercel (**Settings › Environment Variables**), puis **Redeploy** :
+
+| Variable | Rôle |
+|---|---|
+| `SHARE_KEY` | Mot de passe du partage, à inventer (long et aléatoire). Sans lui, le partage est désactivé : il empêche quelqu'un d'autre d'utiliser l'analyse à vos frais. |
+| `ANTHROPIC_API_KEY` | Clé API Claude, à créer sur https://platform.claude.com (paiement à l'usage, environ 1 centime par lien analysé). Sans elle, les liens arrivent quand même sur le mur, sans analyse. |
+
+- **iPhone** : un raccourci dans l'appli Raccourcis (étapes dans le dashboard, onglet Réglages › Partager depuis les réseaux).
+- **Android** : l'APK apparaît dans le menu Partager ; l'appli installée depuis Chrome aussi.
+- Instagram cache parfois le texte de ses posts : l'analyse se base alors sur ce qui est visible (ou sur le mot ajouté au partage).

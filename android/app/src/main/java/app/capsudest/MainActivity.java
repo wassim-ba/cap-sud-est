@@ -77,8 +77,30 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
+        String shareUrl = shareUrlFrom(getIntent());
+        if (shareUrl != null) web.loadUrl(shareUrl);
+        else if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(HOME);
+    }
+
+    /** Something shared from another app (Instagram, TikTok…) goes to the dashboard's share page. */
+    private String shareUrlFrom(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return null;
+        String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+        String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+        if (text == null && subject == null) return null;
+        Uri.Builder b = Uri.parse(HOME + "partage.html").buildUpon();
+        if (text != null) b.appendQueryParameter("text", text);
+        if (subject != null) b.appendQueryParameter("title", subject);
+        return b.build().toString();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String shareUrl = shareUrlFrom(intent);
+        if (shareUrl != null) web.loadUrl(shareUrl);
     }
 
     private void openOutside(Uri url) {
