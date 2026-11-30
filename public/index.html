@@ -299,6 +299,34 @@ textarea{resize:vertical;min-height:70px}
 .common{background:var(--jade-soft);border-color:transparent}
 .common .wish{border-color:rgba(15,107,90,.18)}
 
+/* header gear */
+.gear{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--muted);flex:none}
+.gear svg{width:20px;height:20px}
+.gear:hover,.gear[aria-current="page"]{background:var(--sunk);color:var(--ink)}
+/* finance */
+.fin-hero{gap:10px}
+.fin-hero .stat b{font-size:1.2rem}
+.fin-total{font-family:var(--f-display);font-weight:800;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1;letter-spacing:-.02em}
+.fin-who{display:flex;gap:12px;align-items:center}
+.fin-who .avatar{width:44px;height:44px;font-size:1.1rem}
+.fin-amt{font-family:var(--f-display);font-weight:700;font-size:1.8rem;line-height:1.1}
+.fin-info{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--muted)}
+.fin-info b{color:var(--ink);font-weight:600}
+.fin-form{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.fin-form .btn{flex:1}
+.month{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 0 6px;border-bottom:1px solid var(--line);font-weight:700;font-family:var(--f-display)}
+.month:first-child{padding-top:0}
+.dep{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.dep .day{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.dep .what{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dep .what span{overflow-wrap:anywhere}
+.dep .amt{font-family:var(--f-mono);font-weight:500;white-space:nowrap}
+.dep .amt.plus{color:var(--ok)}
+.dep .amt.minus{color:var(--bad)}
+.dep form{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.dep form input{flex:1 1 110px;padding:7px 10px}
+.advice{display:flex;flex-direction:column;gap:8px}
+
 /* settings */
 .settings section{display:flex;flex-direction:column;gap:10px;padding-block:6px 16px;border-bottom:1px solid var(--line)}
 .settings section:last-of-type{border-bottom:0}
@@ -327,14 +355,16 @@ textarea{resize:vertical;min-height:70px}
       <div style="min-width:0"><h1 id="tripName">Cap Sud-Est</h1><small id="tripSub">Le dashboard de Wass &amp; Mélina</small></div>
     </div>
     <div class="duo" id="duo"></div>
+    <a class="gear" href="#reglages" data-v="reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
   </header>
 
   <nav class="tabs" aria-label="Sections">
     <a href="#apercu" data-v="apercu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Aperçu</a>
     <a href="#carte" data-v="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</a>
     <a href="#objectifs" data-v="objectifs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Objectifs</a>
+    <a href="#argent" data-v="argent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Argent</a>
     <a href="#partages" data-v="partages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Partages</a>
-    <a href="#reglages" data-v="reglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</a>
+
   </nav>
 
   <div id="notice" class="notice" hidden></div>
@@ -366,7 +396,8 @@ textarea{resize:vertical;min-height:70px}
       </div>
 
       <div class="card c7">
-        <div class="card-head"><h2>La cagnotte</h2><span class="muted num" id="potTotal">—</span></div>
+        <div class="card-head"><h2>La cagnotte</h2><a class="linkbtn" href="#argent">Détails et historique</a></div>
+        <div class="muted num" id="potTotal">—</div>
         <div class="bar mango"><i id="potBar" style="width:0%"></i></div>
         <div id="savers" style="display:flex;flex-direction:column;gap:14px"></div>
         <form id="saveForm" class="row">
@@ -374,7 +405,7 @@ textarea{resize:vertical;min-height:70px}
           <input class="grow" type="number" id="fAdd" placeholder="Montant à ajouter" step="1" aria-label="Montant à ajouter">
           <button class="btn" type="submit">Ajouter</button>
         </form>
-        <div class="muted" style="font-size:.8rem">Un montant négatif corrige l'épargne. Les objectifs se règlent dans Réglages.</div>
+        <div class="muted" style="font-size:.8rem">Un montant négatif enregistre un retrait. Objectifs et historique : onglet Argent.</div>
         <div>
           <div class="label" style="margin-bottom:6px">Budget par jour sur place</div>
           <div class="muted" id="dailyLine" style="margin-bottom:8px"></div>
@@ -468,6 +499,52 @@ textarea{resize:vertical;min-height:70px}
         </form>
         <div class="chips" id="goalFilters"></div>
         <ul class="goals" id="goalList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARGENT -->
+  <section class="view" id="v-argent" hidden>
+    <div class="grid">
+      <div class="card c12 fin-hero">
+        <div class="label">Mis de côté à deux</div>
+        <div class="fin-total num" id="finTotal">—</div>
+        <div class="bar"><i id="finBar" style="width:0%"></i></div>
+        <div class="muted" id="finLine"></div>
+        <div class="stats" id="finStats"></div>
+      </div>
+      <div class="card c6 fin-person" id="finCard0">
+        <div class="fin-who"><span class="avatar t0" id="finAv0">W</span><div><div class="label" id="finName0">Wass</div><div class="fin-amt num" id="finAmt0">—</div></div></div>
+        <div class="bar"><i id="finBar0" style="width:0%"></i></div>
+        <div class="fin-info" id="finInfo0"></div>
+        <label class="field">Mon objectif<input type="number" id="finTarget0" min="0" step="50" placeholder="ex. 4000" inputmode="numeric"></label>
+        <form class="fin-form" id="finForm0">
+          <div class="row">
+            <input type="number" id="finAdd0" step="0.01" min="0" placeholder="Montant" inputmode="decimal" aria-label="Montant" class="grow">
+            <input type="date" id="finDate0" aria-label="Date" style="flex:0 1 150px">
+          </div>
+          <input type="text" id="finNote0" maxlength="80" placeholder="Note (ex. salaire de décembre)" aria-label="Note">
+          <div class="row"><button class="btn" type="submit" data-sign="1">Ajouter</button><button class="btn ghost" type="submit" data-sign="-1">Retirer</button></div>
+        </form>
+      </div>
+      <div class="card c6 fin-person" id="finCard1">
+        <div class="fin-who"><span class="avatar t1" id="finAv1">M</span><div><div class="label" id="finName1">Mélina</div><div class="fin-amt num" id="finAmt1">—</div></div></div>
+        <div class="bar mango"><i id="finBar1" style="width:0%"></i></div>
+        <div class="fin-info" id="finInfo1"></div>
+        <label class="field">Mon objectif<input type="number" id="finTarget1" min="0" step="50" placeholder="ex. 4000" inputmode="numeric"></label>
+        <form class="fin-form" id="finForm1">
+          <div class="row">
+            <input type="number" id="finAdd1" step="0.01" min="0" placeholder="Montant" inputmode="decimal" aria-label="Montant" class="grow">
+            <input type="date" id="finDate1" aria-label="Date" style="flex:0 1 150px">
+          </div>
+          <input type="text" id="finNote1" maxlength="80" placeholder="Note (ex. salaire de décembre)" aria-label="Note">
+          <div class="row"><button class="btn" type="submit" data-sign="1">Ajouter</button><button class="btn ghost" type="submit" data-sign="-1">Retirer</button></div>
+        </form>
+      </div>
+      <div class="card c12" id="finAdvice"></div>
+      <div class="card c12">
+        <div class="card-head"><h2>Historique</h2><div class="chips" id="finFilter"></div></div>
+        <div id="finHist"></div>
       </div>
     </div>
   </section>
@@ -654,7 +731,7 @@ textarea{resize:vertical;min-height:70px}
   const cname = a2 => { if(!a2) return "?"; try{ return (regionNames&&regionNames.of(a2))||a2; }catch(e){ return a2; } };
 
   // ---------- state ----------
-  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], savings:{}, me:null, canWrite:true,
+  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], deposits:[], savings:{}, me:null, canWrite:true,
     goalFilter:"Tout", postFilter:"Tout", confirm:null, editGoal:null, editStop:null,
     draft:{lat:null,lon:null,src:null,status:"prevu"}, mapCountry:"all", mapStatus:"all", sel:null, settingsDirty:false, rates:null };
   let db=null, user=null;
@@ -708,13 +785,13 @@ textarea{resize:vertical;min-height:70px}
   const avatar = (cls,name,extra="") => h("span",{class:`avatar ${cls} ${extra}`,"aria-hidden":"true",text:initial(name)});
 
   // ---------- routing ----------
-  const VIEWS=["apercu","carte","objectifs","partages","reglages"];
+  const VIEWS=["apercu","carte","objectifs","argent","partages","reglages"];
   let currentView="apercu";
   function route(){
     const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "apercu";
     currentView=v;
     VIEWS.forEach(x=>{ $("v-"+x).hidden = x!==v; });
-    document.querySelectorAll(".tabs a").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    document.querySelectorAll(".tabs a, a.gear").forEach(a=>{ if(a.dataset.v===v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     if(v==="carte") requestAnimationFrame(()=>MAP.ensure());
     if(v==="reglages" && !S.settingsDirty) fillSettings();
   }
@@ -765,22 +842,144 @@ textarea{resize:vertical;min-height:70px}
   }
 
   // ---------- savings ----------
+  // ---------- money ----------
+  // Each person's savings = what they already had when the dashboard started (savings/tX.saved)
+  // + every deposit or withdrawal logged since (deposits collection).
+  const round2 = n => Math.round((+n||0)*100)/100;
+  const depsOf = i => S.deposits.filter(d=>d.who==="t"+i);
+  const baseOf = i => +((S.savings["t"+i]||{}).saved)||0;
+  const savedOf = i => round2(baseOf(i)+depsOf(i).reduce((a,d)=>a+(+d.amount||0),0));
+  const targetOf = i => +((S.savings["t"+i]||{}).target)||0;
+  const ymd = d => d.toISOString().slice(0,10);
+  const thisMonth = () => ymd(new Date()).slice(0,7);
+  const monthOf = i => round2(depsOf(i).filter(d=>(d.date||"").slice(0,7)===thisMonth()).reduce((a,d)=>a+(+d.amount||0),0));
+  const monthsLeft = () => { const dep=T().departure; if(!dep) return null; const d=dayDiff(dep); return d>0? Math.max(d/30.44,0.5) : 0; };
+  const signed = n => (n>0?"+":n<0?"−":"")+money(Math.abs(n));
+
   function renderSavings(){
     const box=$("savers"); box.replaceChildren(); let total=0, target=0;
     [0,1].forEach(i=>{
-      const s=S.savings["t"+i]||{saved:0,target:0}; total+=+s.saved||0; target+=+s.target||0;
-      const pct=s.target? Math.min(100,(s.saved||0)/s.target*100):0;
+      const saved=savedOf(i), tg=targetOf(i); total+=saved; target+=tg;
+      const pct=tg? Math.min(100,saved/tg*100):0;
       box.append(h("div",{class:"person"}, avatar("t"+i,tName(i)),
         h("div",{class:"meta"},
-          h("div",{class:"line1"},h("strong",{text:tName(i)+(myIdx()===i?" (toi)":"")}),h("span",{class:"num muted",text:`${money(s.saved)} / ${s.target?money(s.target):"objectif ?"}`})),
+          h("div",{class:"line1"},h("strong",{text:tName(i)+(myIdx()===i?" (toi)":"")}),h("span",{class:"num muted",text:`${money(saved)} / ${tg?money(tg):"objectif ?"}`})),
           h("div",{class:"bar"+(i?" mango":"")},h("i",{style:`width:${pct}%`}))),
-        h("span",{class:"chip "+(pct>=100?"jade":""),text:s.target?Math.round(pct)+" %":"—"})));
+        h("span",{class:"chip "+(pct>=100?"jade":""),text:tg?Math.round(pct)+" %":"—"})));
     });
     $("potTotal").textContent=`${money(total)} sur ${target?money(target):"—"}`;
     $("potBar").style.width=(target?Math.min(100,total/target*100):0)+"%";
     const f=$("fFor"), keep=f.value; f.replaceChildren(); [0,1].forEach(i=>f.append(h("option",{value:"t"+i,text:"Pour "+tName(i)})));
     f.value = (f.dataset.touched && keep) ? keep : (myIdx()!=null?"t"+myIdx():"t0");
+    renderFinance();
   }
+
+  function renderFinance(){
+    const t=T(), ml=monthsLeft();
+    const total=savedOf(0)+savedOf(1), target=targetOf(0)+targetOf(1), left=Math.max(0,target-total);
+    $("finTotal").textContent=money(total);
+    $("finBar").style.width=(target?Math.min(100,total/target*100):0)+"%";
+    $("finLine").textContent = target ? `sur ${money(target)} d'objectif · ${Math.round(Math.min(100,total/target*100))} %` : "Fixez vos objectifs ci-dessous pour suivre l'avancée.";
+    const stat=(label,val,sub)=>h("div",{class:"stat"},h("span",{class:"label",text:label}),h("b",{class:"num",text:val}),sub?h("span",{class:"muted",style:"font-size:.78rem",text:sub}):null);
+    $("finStats").replaceChildren(
+      stat("Il reste",target?money(left):"—",target&&!left?"Objectif atteint !":null),
+      stat("Par mois, à deux",(target&&ml)?money(Math.ceil(left/ml)):"—",ml?`${ml.toFixed(1).replace(".",",")} mois avant le départ`:"date de départ ?"),
+      stat("Ce mois-ci",signed(round2(monthOf(0)+monthOf(1))),null));
+    [0,1].forEach(i=>{
+      const saved=savedOf(i), tg=targetOf(i), rest=Math.max(0,tg-saved);
+      $("finAv"+i).textContent=initial(tName(i)); $("finName"+i).textContent=tName(i)+(myIdx()===i?" (toi)":"");
+      $("finAmt"+i).textContent=money(saved);
+      $("finBar"+i).style.width=(tg?Math.min(100,saved/tg*100):0)+"%";
+      const info=$("finInfo"+i); info.replaceChildren();
+      if(tg){ info.append(h("div",null, rest? h("span",null,"Il reste ",h("b",{text:money(rest)}), ml? h("span",null," → ",h("b",{text:money(Math.ceil(rest/ml))}),"/mois"):null) : h("b",{text:"Objectif atteint 🎉"}))); }
+      else info.append(h("div",{text:"Pas encore d'objectif."}));
+      info.append(h("div",null,"Ce mois-ci : ",h("b",{text:signed(monthOf(i))})));
+      const ti=$("finTarget"+i); if(document.activeElement!==ti) ti.value=tg||"";
+      const di=$("finDate"+i); if(!di.value) di.value=ymd(new Date());
+    });
+    renderAdvice(); renderHistory();
+  }
+
+  function renderAdvice(){
+    const t=T(), box=$("finAdvice"), len=tripLength(t), daily=+t.dailyBudget||0, extra=+t.extraPerPerson||0;
+    const per = len? Math.round(daily*len+extra) : null;
+    const extraIn=h("input",{type:"number",min:"0",step:"50",id:"finExtra",value:String(extra||""),placeholder:"0","aria-label":"Vols et extras par personne",style:"max-width:140px",
+      onchange:e=>saveTrip({extraPerPerson:Math.max(0,+e.target.value||0)},"Montant des vols et extras enregistré")});
+    box.replaceChildren(h("div",{class:"advice"},
+      h("h3",{text:"Objectif conseillé"}),
+      len? h("p",{style:"margin:0"},`Sur place : ${money(daily)} par jour × ${len} jours = `,h("b",{text:money(daily*len)})," par personne.")
+         : h("p",{style:"margin:0"},"Ajoute la date de retour dans ",h("a",{class:"linkbtn",href:"#reglages",text:"Réglages"})," pour calculer le budget sur place."),
+      h("div",{class:"row",style:"align-items:center"},h("span",{class:"muted",text:"+ vols, assurance et extras par personne :"}),extraIn),
+      per? h("div",{class:"row",style:"align-items:center"},
+        h("span",null,"Soit ",h("b",{text:money(per)})," par personne."),
+        h("button",{class:"btn sm",type:"button",text:"En faire nos objectifs",onclick:async()=>{
+          for(const i of [0,1]){ const cur=S.savings["t"+i]||{saved:0}; if(!await write(()=>db.doc("savings/t"+i).set({...cur,target:per,updatedAt:Date.now()}))) return; }
+          toast(`Objectif de ${money(per)} fixé pour vous deux`); }})) : null));
+  }
+
+  function renderHistory(){
+    S.finFilter=S.finFilter||"all";
+    const fl=$("finFilter"); fl.replaceChildren();
+    [["all","Tout"],["t0",tName(0)],["t1",tName(1)]].forEach(([v,l])=>fl.append(h("button",{class:"chip filter",type:"button","aria-pressed":String(S.finFilter===v),text:l,onclick:()=>{S.finFilter=v;renderHistory();}})));
+    const rows=S.deposits.filter(d=>S.finFilter==="all"||d.who===S.finFilter).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
+    const box=$("finHist"); box.replaceChildren();
+    let month=null;
+    rows.forEach(d=>{
+      const m=(d.date||"").slice(0,7);
+      if(m!==month){ month=m; const sum=round2(rows.filter(x=>(x.date||"").slice(0,7)===m).reduce((a,x)=>a+(+x.amount||0),0));
+        const dt=new Date(m+"-15T12:00:00"); box.append(h("div",{class:"month"},h("span",{text:isNaN(dt)?"Sans date":dt.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase())}),h("span",{class:"num muted",text:signed(sum)}))); }
+      box.append(depRow(d));
+    });
+    // the amounts already saved before the history started
+    const bases=[0,1].filter(i=>(S.finFilter==="all"||S.finFilter==="t"+i) && (baseOf(i) || S.editDep==="base"+i));
+    if(bases.length){ box.append(h("div",{class:"month"},h("span",{text:"Avant le suivi"}),h("span",{class:"num muted",text:money(bases.reduce((a,i)=>a+baseOf(i),0))})));
+      bases.forEach(i=>box.append(baseRow(i))); }
+    if(!rows.length && !bases.length) box.append(h("div",{class:"empty",text:"Aucun versement pour l'instant. Ajoutez le premier avec le formulaire de chacun."}));
+  }
+  function whoChip(w){ return h("span",{class:"chip "+(w==="t1"?"who1":"who0"),style:"align-self:flex-start",text:tName(w==="t1"?1:0)}); }
+  function editForm(key, fields, onSave){
+    const inputs=fields.map(f=>{ const k=key+":"+f.name; if(S.drafts[k]===undefined) S.drafts[k]=String(f.value??"");
+      return h("input",{type:f.type,step:f.step||null,maxlength:f.max||null,"aria-label":f.label,placeholder:f.label,"data-draft":k,value:S.drafts[k],oninput:e=>{S.drafts[k]=e.target.value;}}); });
+    const clear=()=>{ fields.forEach(f=>delete S.drafts[key+":"+f.name]); S.editDep=null; renderHistory(); };
+    return h("form",{onsubmit:async e=>{ e.preventDefault(); const vals=Object.fromEntries(fields.map(f=>[f.name,S.drafts[key+":"+f.name]])); if(await onSave(vals)) clear(); }},
+      ...inputs, h("button",{class:"btn sm",type:"submit",text:"Enregistrer"}), h("button",{class:"btn sm ghost",type:"button",text:"Annuler",onclick:clear}));
+  }
+  function depRow(d){
+    const amt=+d.amount||0, key="dep:"+d.id, confirming=S.confirm===key, editing=S.editDep===d.id;
+    const dt=d.date? new Date(d.date+"T12:00:00") : null;
+    return h("div",{class:"dep"},
+      h("span",{class:"day",text:dt? String(dt.getDate()).padStart(2,"0")+" "+MONTHS[dt.getMonth()] : "—"}),
+      h("div",{class:"what"}, whoChip(d.who), d.note? h("span",{text:d.note}):null),
+      h("span",{class:"amt "+(amt>=0?"plus":"minus"),text:signed(amt)}),
+      h("div",{style:"display:flex"},
+        h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>{ S.editDep=editing?null:d.id; renderHistory(); }},svg(ICON.edit)),
+        h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("deposits/"+d.id).delete(),"Ligne supprimée"),renderHistory)},svg(ICON.trash),confirming?"Sûr ?":null)),
+      editing? editForm(key,[{name:"amount",type:"number",step:"0.01",value:amt,label:"Montant (négatif = retrait)"},{name:"date",type:"date",value:d.date||"",label:"Date"},{name:"note",type:"text",max:"80",value:d.note||"",label:"Note"}],
+        v=>{ const a=round2(v.amount); if(!a){ toast("Indique un montant."); return false; } return write(()=>db.doc("deposits/"+d.id).update({amount:a,date:v.date||d.date,note:(v.note||"").trim()}),"Ligne modifiée"); }) : null);
+  }
+  function baseRow(i){
+    const editing=S.editDep==="base"+i;
+    return h("div",{class:"dep"},
+      h("span",{class:"day",text:"—"}),
+      h("div",{class:"what"}, whoChip("t"+i), h("span",{class:"muted",text:"Déjà de côté avant le suivi"})),
+      h("span",{class:"amt plus",text:money(baseOf(i))}),
+      h("div",{style:"display:flex"},h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>{ S.editDep=editing?null:"base"+i; renderHistory(); }},svg(ICON.edit))),
+      editing? editForm("base"+i,[{name:"amount",type:"number",step:"0.01",value:baseOf(i),label:"Montant"}],
+        v=>{ const cur=S.savings["t"+i]||{target:0}; return write(()=>db.doc("savings/t"+i).set({...cur,saved:Math.max(0,round2(v.amount)),updatedAt:Date.now()}),"Montant corrigé"); }) : null);
+  }
+  async function addDeposit(who, amount, date, note){
+    const a=round2(amount); if(!a){ toast("Indique un montant."); return false; }
+    return write(()=>db.collection("deposits").add({who,amount:a,date:date||ymd(new Date()),note:(note||"").trim(),by:S.me,createdAt:Date.now()}),
+      `${signed(a)} pour ${tName(who==="t1"?1:0)}`);
+  }
+  [0,1].forEach(i=>{
+    const form=$("finForm"+i);
+    form.addEventListener("submit",async e=>{ e.preventDefault();
+      const sign=+(e.submitter&&e.submitter.dataset.sign||1), amt=Math.abs(+$("finAdd"+i).value||0);
+      if(await addDeposit("t"+i, sign*amt, $("finDate"+i).value, $("finNote"+i).value)){ $("finAdd"+i).value=""; $("finNote"+i).value=""; $("finDate"+i).value=ymd(new Date()); } });
+    $("finTarget"+i).addEventListener("change",e=>{ const v=Math.max(0,+e.target.value||0), cur=S.savings["t"+i]||{saved:0};
+      write(()=>db.doc("savings/t"+i).set({...cur,target:v,updatedAt:Date.now()}),`Objectif de ${tName(i)} : ${money(v)}`); });
+  });
 
   // ---------- goals ----------
   function goalItem(g, compact){
@@ -1317,9 +1516,8 @@ textarea{resize:vertical;min-height:70px}
 
   // ---------- forms ----------
   $("fFor").addEventListener("change",()=>{ $("fFor").dataset.touched="1"; });
-  $("saveForm").onsubmit=async e=>{ e.preventDefault(); const add=+$("fAdd").value; if(!add) return; const k=$("fFor").value;
-    const cur=S.savings[k]||{saved:0,target:0}; const name=tName(+k.slice(1));
-    if(await write(()=>db.doc("savings/"+k).set({...cur,saved:Math.max(0,(+cur.saved||0)+add),updatedAt:Date.now()}), add>0?`+${money(add)} pour ${name}`:"Épargne corrigée")) $("fAdd").value=""; };
+  $("saveForm").onsubmit=async e=>{ e.preventDefault(); const add=+$("fAdd").value; if(!add) return;
+    if(await addDeposit($("fFor").value, add, null, "")) $("fAdd").value=""; };
   $("goalForm").onsubmit=async e=>{ e.preventDefault(); const title=$("gTitle").value.trim(); if(!title) return;
     const data={title,cat:$("gCat").value,owner:$("gWho").value,due:$("gDue").value||null};
     const ok = S.editGoal ? await write(()=>db.doc("goals/"+S.editGoal).update(data),"Objectif modifié")
@@ -1364,7 +1562,7 @@ textarea{resize:vertical;min-height:70px}
     if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
     try{ S.me=localStorage.getItem("capse-device"); if(!S.me){ S.me="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("capse-device",S.me); } }
     catch(e){ S.me="d_"+Math.random().toString(36).slice(2,12); }
-    const seen=new Set(); const need=8;
+    const seen=new Set(); const need=9;
     const timer=setTimeout(()=>{ if(seen.size<need) notice("Les données mettent du temps à arriver. Vérifie ta connexion, la page se mettra à jour toute seule."); },10000);
     const once=(k,snap)=>{ if(!snap.metadata.fromCache && !seen.has(k)){ seen.add(k); if(seen.size>=need){ clearTimeout(timer); if(/^(Les données|Impossible)/.test($("notice").textContent)) notice(""); } } };
     const onErr=e=>{ clearTimeout(timer); if(e.code==="no_db") notice("La base de données n'est pas encore branchée : dans Vercel, ouvre le projet, onglet Storage, ajoute Upstash Redis puis redéploie."); else if(seen.size<need) notice("Impossible de joindre le serveur pour l'instant. La page réessaie toute seule."); };
@@ -1375,6 +1573,7 @@ textarea{resize:vertical;min-height:70px}
     db.collection("photos").onSnapshot(q=>{ S.photos=q.docs.map(d=>({id:d.id,...d.data()})); once("ph",q); renderAll(); },onErr);
     db.collection("wishes").onSnapshot(q=>{ S.wishes=q.docs.map(d=>({id:d.id,...d.data()})); once("w",q); renderAll(); },onErr);
     db.collection("comments").onSnapshot(q=>{ S.comments=q.docs.map(d=>({id:d.id,...d.data()})); once("c",q); renderAll(); },onErr);
+    db.collection("deposits").onSnapshot(q=>{ S.deposits=q.docs.map(d=>({id:d.id,...d.data()})); once("dp",q); renderAll(); },onErr);
     db.collection("savings").onSnapshot(q=>{ const o={}; q.docs.forEach(d=>o[d.id]=d.data()); S.savings=o; once("v",q); renderAll(); },onErr);
   })();
 })();
