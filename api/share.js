@@ -84,10 +84,14 @@ export default async function handler(req, res) {
       site: preview.site || null,
       kind: ai?.kind || fallbackKind,
       place: ai?.place || "",
+      city: ai?.city || "",
+      activities: ai?.activities || [],
+      when: ai?.when || "",
+      confidence: ai?.confidence || null,
       cc: ai?.cc || null,
       lat: ai?.lat ?? null,
       lon: ai?.lon ?? null,
-      tags: ai?.tags || [],
+      tags: [],
       note: note && ai ? note : "",
       ai: !!ai,
       owner: ownerFinal,
@@ -105,13 +109,13 @@ export default async function handler(req, res) {
     await store.put("posts", id, post);
     await store.bump();
 
-    const where = [post.place, post.cc].filter(Boolean).join(", ");
+    const where = [post.place, post.city, post.cc].filter(Boolean).join(", ");
     const message = `Ajouté au mur : ${post.title || post.kind}${where ? " (" + where + ")" : ""}`;
     if (field("ui") === "1") {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.end(page(message));
     }
-    return res.json({ ok: true, id, kind: post.kind, title: post.title, summary: post.text, place: post.place, country: post.cc, analysed: post.ai, message });
+    return res.json({ ok: true, id, kind: post.kind, title: post.title, summary: post.text, place: post.place, city: post.city, country: post.cc, activities: post.activities, when: post.when, confidence: post.confidence, analysed: post.ai, message });
   } catch (e) {
     console.error(e);
     return res.status(500).json({ ok: false, message: "Erreur serveur, réessaie dans un instant." });

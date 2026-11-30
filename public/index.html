@@ -242,6 +242,9 @@ textarea{resize:vertical;min-height:70px}
 .post .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .post .ttl{font-family:var(--f-display);font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
 .chip.ai{background:var(--ink);color:var(--bg)}
+.post .where{display:flex;align-items:center;gap:6px;font-weight:600;font-size:.92rem;color:var(--jade)}
+.post .where svg{width:16px;height:16px;flex:none}
+.post .hint{background:var(--mango-soft);border-radius:10px;padding:6px}
 .post .note{font-size:.85rem;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
 .howto{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
 .howto code,.code{font-family:var(--f-mono);font-size:.82rem;background:var(--sunk);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
@@ -1043,12 +1046,16 @@ textarea{resize:vertical;min-height:70px}
     return h("article",{class:"post"},
       thumb,
       h("div",{class:"chips"},h("span",{class:"chip mango",text:p.kind||"Idée"}),
-        p.cc? h("span",{class:"chip jade",text:(p.place?p.place+" · ":"")+cname(p.cc)}) : p.place? h("span",{class:"chip jade",text:p.place}) : null,
-        p.ai? h("span",{class:"chip ai",title:"Catégorie et résumé proposés par l'IA",text:"Analysé"}):null),
+        p.ai? h("span",{class:"chip ai",title:"Lieu, activités et résumé proposés par l'IA",text:"Analysé"}):null,
+        p.confidence==="probable"? h("span",{class:"chip",title:"Lieu déduit, pas certain",text:"Lieu à confirmer"}):null),
       p.title? h("div",{class:"ttl",text:p.title}):null,
-      h("div",{class:"txt",text:p.text}),
+      (p.place||p.city||p.cc)? h("div",{class:"where"},svg(ICON.pin),h("span",{text:[p.place,p.city,p.cc?cname(p.cc):""].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" · ")})):null,
+      p.when? h("div",{class:"where"},svg(ICON.cal),h("span",{text:p.when})):null,
+      (p.activities&&p.activities.length)? h("div",{class:"chips"},p.activities.map(t=>h("span",{class:"chip jade",text:t}))):null,
+      p.text? h("div",{class:"txt",text:p.text}):null,
       p.note? h("div",{class:"note",text:"« "+p.note+" »"}):null,
-      (p.tags&&p.tags.length)? h("div",{class:"chips"},p.tags.map(t=>h("span",{class:"chip",text:"#"+t}))):null,
+      (p.tags&&p.tags.length&&!(p.activities&&p.activities.length))? h("div",{class:"chips"},p.tags.map(t=>h("span",{class:"chip",text:"#"+t}))):null,
+      (p.ai && p.confidence==="inconnu" && url)? hintForm(p) : null,
       url? h("a",{class:"url",href:url,target:"_blank",rel:"noopener noreferrer",text:(p.site?p.site+" · ":"")+url.replace(/^https:\/\/(www\.)?/,"").slice(0,50)}):null,
       (p.lat!=null&&p.lon!=null)? (onMap? h("span",{class:"muted",style:"font-size:.82rem",text:"Sur la carte"}) :
         h("button",{class:"btn ghost sm",type:"button",style:"align-self:flex-start",text:"Ajouter à la carte",onclick:()=>addPostToMap(p)})) : null,
@@ -1061,12 +1068,19 @@ textarea{resize:vertical;min-height:70px}
       S.open.has(target)? thread(target,renderPosts):null);
   }
   ICON.redo='<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>';
-  async function reanalyze(p){
+  ICON.cal='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+  function hintForm(p){
+    const key="hint:"+p.id;
+    const input=h("input",{type:"text",maxlength:"120",placeholder:"Où c'est ? ex. Koh Phangan","aria-label":"Indice sur le lieu","data-draft":key,value:S.drafts[key]||"",oninput:e=>{ S.drafts[key]=e.target.value; }});
+    return h("form",{class:"cmtform hint",onsubmit:e=>{ e.preventDefault(); const v=(S.drafts[key]||"").trim(); if(!v) return; S.drafts[key]=""; reanalyze(p,v); }},
+      input, h("button",{class:"btn sm",type:"submit",text:"Analyser"}));
+  }
+  async function reanalyze(p, hint){
     let key=null; try{ key=localStorage.getItem("capse-share-key"); }catch(e){}
     if(!key){ toast("Ajoute d'abord la clé de partage dans Réglages."); location.hash="#reglages"; return; }
     S.reanalyzing=p.id; renderPosts(); toast("Analyse en cours…");
     try{
-      const r=await fetch("/api/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key,reanalyze:p.id})});
+      const r=await fetch("/api/share",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(hint?{key,reanalyze:p.id,text:hint}:{key,reanalyze:p.id})});
       const j=await r.json().catch(()=>({}));
       toast(r.ok&&j.ok ? (j.analysed? "Réanalysé : "+(j.title||j.kind) : "Toujours pas d'aperçu pour ce lien.") : (j.message||"La réanalyse a échoué."));
     }catch(e){ toast("La réanalyse a échoué. Vérifie ta connexion."); }
