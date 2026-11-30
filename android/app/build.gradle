@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+
+android {
+    namespace 'app.capsudest'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.capsudest"
+        minSdk 24
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sideloaded app: signed with the build machine's debug key (see README).
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
