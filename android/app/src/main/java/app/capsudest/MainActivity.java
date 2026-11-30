@@ -28,10 +28,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.parseColor("#0f6b5a"));
+        getWindow().setStatusBarColor(Color.parseColor("#0f0d14"));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#eef3ef"));
+        web.setBackgroundColor(Color.parseColor("#f7f6fb"));
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -113,10 +113,10 @@ public class MainActivity extends Activity {
 
     private void showOffline() {
         String html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
-                + "<body style='font-family:sans-serif;background:#eef3ef;color:#10302a;display:flex;align-items:center;"
+                + "<body style='font-family:sans-serif;background:#f7f6fb;color:#0f0d14;display:flex;align-items:center;"
                 + "justify-content:center;height:90vh;text-align:center;padding:24px'><div>"
                 + "<h2>Pas de connexion</h2><p>Le dashboard a besoin d'internet.</p>"
-                + "<p><a href='" + HOME + "' style='color:#0f6b5a;font-weight:bold'>Réessayer</a></p></div></body></html>";
+                + "<p><a href='" + HOME + "' style='color:#0f0d14;font-weight:bold'>Réessayer</a></p></div></body></html>";
         web.loadDataWithBaseURL(HOME, html, "text/html", "utf-8", HOME);
     }
 

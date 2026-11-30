@@ -127,6 +127,6 @@ function safeJson(s) { try { return JSON.parse(s); } catch { return {}; } }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function page(message) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Partagé</title></head><body style="font-family:system-ui,sans-serif;background:#eef3ef;color:#10302a;display:flex;align-items:center;justify-content:center;min-height:90vh;padding:24px;text-align:center">
-<div><p style="font-size:1.2rem;font-weight:600">${esc(message)}</p><p><a href="/#partages" style="color:#0f6b5a;font-weight:700">Ouvrir le mur</a></p></div></body></html>`;
+<title>Partagé</title></head><body style="font-family:system-ui,sans-serif;background:#f7f6fb;color:#0f0d14;display:flex;align-items:center;justify-content:center;min-height:90vh;padding:24px;text-align:center">
+<div><p style="font-size:1.2rem;font-weight:600">${esc(message)}</p><p><a href="/#partages" style="color:#6d3fe0;font-weight:700">Ouvrir le mur</a></p></div></body></html>`;
 }
