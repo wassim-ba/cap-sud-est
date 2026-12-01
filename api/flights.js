@@ -66,12 +66,20 @@ async function runChecks(store, { watchId, useGoogle, log }) {
     const ranked = Object.values(scan.days).sort((a, b) => a.price - b.price);
     const errors = [...scan.errors];
 
-    let live = null;
-    if (useGoogle && serpEnabled() && (await serpUsed(store)) < SERP_MONTHLY_CAP) {
-      try { await serpCount(store); live = await checkGoogle(w, ranked[0], log); }
-      catch (e) { errors.push("Google Flights : " + e.message); log("google failed: " + e.message); }
+    // Google Flights: the best Aviasales day, or, when Aviasales knows few days, up to 3 dates spread over the window.
+    let live = null; const googleDays = [];
+    if (useGoogle && serpEnabled()) {
+      const dates = ranked.length >= 5 ? [ranked[0]] : spreadDates(w.dateFrom, w.dateTo, ranked[0], await googleAllowance(store, watches.length));
+      for (const cand of dates) {
+        if ((await serpUsed(store)) >= SERP_MONTHLY_CAP) { errors.push("Quota Google Flights du mois atteint"); break; }
+        try {
+          await serpCount(store);
+          const g = await checkGoogle(w, cand, log);
+          if (g && g.price) { googleDays.push(g); if (!live || g.price < live.price) live = g; }
+          else if (g && !live) live = g;
+        } catch (e) { errors.push("Google Flights : " + e.message); log("google failed: " + e.message); }
+      }
     }
-
     const candidates = [ranked[0], live && live.price ? live : null].filter(Boolean).sort((a, b) => a.price - b.price);
     const best = candidates[0] || null;
     const now = Date.now();
@@ -82,6 +90,7 @@ async function runChecks(store, { watchId, useGoogle, log }) {
 
     const calendar = {};
     for (const [day, f] of Object.entries(scan.days)) calendar[day] = { p: f.price, d: f.destination, s: f.transfers };
+    for (const g of googleDays) if (!calendar[g.departAt] || g.price < calendar[g.departAt].p) calendar[g.departAt] = { p: g.price, d: g.destAirport, s: g.stops, g: 1 };
     await store.put("fares", id, {
       watchId: id, checkedAt: now, best, live, lowest: Number.isFinite(lowest) ? lowest : null,
       top: ranked.slice(0, 6), calendar, history, errors: errors.slice(0, 5),
@@ -106,10 +115,30 @@ async function runChecks(store, { watchId, useGoogle, log }) {
         log("alert: " + title);
       }
     }
-    out.push({ id, best: best ? { price: best.price, departAt: best.departAt, source: best.source } : null, live: live ? { price: live.price, level: live.level } : null, days: ranked.length, alerted: !!reason, errors });
+    out.push({ id, google: googleDays.map((g) => `${g.departAt}: ${g.price} €`), best: best ? { price: best.price, departAt: best.departAt, source: best.source } : null, live: live ? { price: live.price, level: live.level } : null, days: ranked.length, alerted: !!reason, errors });
   }
   if (out.length) await store.bump();
   return out;
+}
+
+/** How many Google searches one watch may use now: 3 while the month's quota is on pace, else 1. */
+async function googleAllowance(store, nWatches) {
+  const used = await serpUsed(store), d = new Date();
+  const daysInMonth = new Date(d.getUTCFullYear(), d.getUTCMonth() + 1, 0).getDate();
+  const onPace = (SERP_MONTHLY_CAP * d.getUTCDate()) / daysInMonth;
+  return used + 3 * Math.max(1, nWatches) <= onPace + 3 * Math.max(1, nWatches) ? 3 : 1;
+}
+/** n departure dates for Google: the best known day first, then dates spread over the window. */
+function spreadDates(from, to, best, n) {
+  const out = best ? [best] : [];
+  const a = new Date(from + "T12:00:00Z").getTime(), b = new Date(to + "T12:00:00Z").getTime();
+  const picks = n <= 1 ? [0.5] : [0, 0.5, 1];
+  for (const f of picks) {
+    if (out.length >= n) break;
+    const day = new Date(a + (b - a) * f).toISOString().slice(0, 10);
+    if (!out.some((c) => c.departAt === day)) out.push({ departAt: day });
+  }
+  return out.slice(0, n);
 }
 
 function safeJson(s) { try { return JSON.parse(s); } catch { return {}; } }
