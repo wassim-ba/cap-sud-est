@@ -53,3 +53,20 @@ Deux variables à ajouter dans Vercel (**Settings › Environment Variables**), 
 - **iPhone** : un raccourci dans l'appli Raccourcis (étapes dans le dashboard, onglet Réglages › Partager depuis les réseaux).
 - **Android** : l'APK apparaît dans le menu Partager ; l'appli installée depuis Chrome aussi.
 - Instagram cache parfois le texte de ses posts : l'analyse se base alors sur ce qui est visible (ou sur le mot ajouté au partage).
+
+## Vols : suivi des prix et alertes
+
+Onglet **Vols** : on choisit un trajet à surveiller (Paris → un pays ou une ville, une période de départ, aller simple ou aller-retour, escales, seuil d'alerte). Chaque matin à 7 h (heure de Paris), `/api/flights` :
+
+1. demande à **Aviasales** (Travelpayouts) le prix le plus bas pour chaque jour de la période, sur chaque aéroport du pays ;
+2. vérifie le meilleur en direct sur **Google Flights** (SerpApi), qui dit aussi si le prix est « bas », « normal » ou « élevé » ;
+3. crée une **alerte** (et une notification sur les téléphones abonnés) si le prix passe sous le seuil, bat le record de 5 % ou est jugé « bas » par Google. Pas de nouvelle alerte pour le même trajet pendant 3 jours, sauf si le prix baisse encore.
+
+| Variable Vercel | Rôle |
+|---|---|
+| `TRAVELPAYOUTS_TOKEN` | Jeton de l'API Aviasales Data (gratuit) : travelpayouts.com › Profil › API token, après avoir rejoint le programme Aviasales. |
+| `SERPAPI_KEY` | Clé SerpApi (250 recherches gratuites par mois, l'appli s'arrête à 220) : serpapi.com › Dashboard. |
+| `CRON_SECRET` | Protège la vérification quotidienne (déjà en place). |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notifications push (déjà en place). |
+
+Les prix Aviasales viennent des recherches faites par ses utilisateurs ces 48 dernières heures : certains jours peuvent manquer. Notifications : sur iPhone, il faut ouvrir le site depuis l'icône de l'écran d'accueil ; sur Android, depuis Chrome (l'APK ne les reçoit pas).

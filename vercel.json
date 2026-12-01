@@ -3,5 +3,16 @@
   "framework": null,
   "buildCommand": "",
   "installCommand": "npm install",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "crons": [
+    {
+      "path": "/api/flights",
+      "schedule": "0 6 * * *"
+    }
+  ],
+  "functions": {
+    "api/flights.js": {
+      "maxDuration": 60
+    }
+  }
 }

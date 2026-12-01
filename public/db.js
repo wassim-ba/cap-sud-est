@@ -1,7 +1,7 @@
 // Client for /api/db with the same small surface the page was written against
 // (doc / collection / onSnapshot / set / update / delete / add). Polls for changes.
 window.CapDB = (() => {
-  const COLS = ["trip", "goals", "stops", "posts", "savings", "photos", "wishes", "comments", "deposits"];
+  const COLS = ["trip", "goals", "stops", "posts", "savings", "photos", "wishes", "comments", "deposits", "watches", "fares", "alerts"];
   const state = { rev: -1, data: Object.fromEntries(COLS.map((c) => [c, {}])) };
   const listeners = new Set();
   let loaded = false;
