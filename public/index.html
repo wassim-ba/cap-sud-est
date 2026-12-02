@@ -120,6 +120,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .phase-legend{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--hero-soft)}
 .season{position:relative;z-index:1;font-size:.85rem;background:rgba(139,92,246,.16);border-radius:10px;padding:8px 12px;color:#ece7fb}
 
+/* daily word */
+.motcard{background:var(--jade-soft);border-color:transparent;gap:8px}
+.motcard .label{color:var(--jade)}
+.mot{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(1.15rem,4.2vw,1.45rem);line-height:1.35;text-wrap:pretty;color:var(--ink)}
+.motfoot{display:flex;align-items:center;gap:10px}
+.motfoot .sp{flex:1}
+.motcard .cmtform input{background:var(--surface)}
+
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--sunk);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -437,6 +445,7 @@ textarea{resize:vertical;min-height:70px}
         </div>
         <div class="season" id="season" hidden></div>
       </div>
+      <div class="card c12 motcard" id="motCard"></div>
 
       <div class="card c7">
         <div class="card-head"><h2>La cagnotte</h2><a class="linkbtn" href="#argent">Détails et historique</a></div>
@@ -811,7 +820,7 @@ textarea{resize:vertical;min-height:70px}
   const cname = a2 => { if(!a2) return "?"; try{ return (regionNames&&regionNames.of(a2))||a2; }catch(e){ return a2; } };
 
   // ---------- state ----------
-  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], deposits:[], watches:[], fares:[], alerts:[], savings:{}, me:null, canWrite:true,
+  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], deposits:[], watches:[], fares:[], alerts:[], notes:[], savings:{}, me:null, canWrite:true,
     goalFilter:"Tout", postFilter:"Tout", confirm:null, editGoal:null, editStop:null,
     draft:{lat:null,lon:null,src:null,status:"prevu"}, mapCountry:"all", mapStatus:"all", sel:null, settingsDirty:false, rates:null };
   let db=null, user=null;
@@ -910,7 +919,8 @@ textarea{resize:vertical;min-height:70px}
       if(t.workStart){
         const tot=between(t.workStart,t.departure), done=-dayDiff(t.workStart);
         const pct=Math.max(0,Math.min(100, tot>0? done/tot*100 : 0));
-        $("phaseBar").style.width=pct+"%"; $("phasePct").textContent=Math.round(pct)+" % du chemin"; $("phaseStart").textContent=fmtDate(t.workStart);
+        const dayN=Math.min(tot,Math.max(1,done+1));
+        $("phaseBar").style.width=Math.max(pct,1.5)+"%"; $("phasePct").textContent=`Jour ${dayN} sur ${tot} · ${pct<10?pct.toFixed(1).replace(".",","):Math.round(pct)} %`; $("phaseStart").textContent=fmtDate(t.workStart);
       } else { $("phaseBar").style.width="0%"; $("phasePct").textContent="Début à fixer dans Réglages"; $("phaseStart").textContent="—"; }
     } else { $("daysLeft").textContent="—"; $("depDate").textContent="Date de départ à fixer"; $("daysWord").textContent=""; }
     const s=season(t); $("season").hidden=!s; $("season").textContent=s||"";
@@ -1061,6 +1071,162 @@ textarea{resize:vertical;min-height:70px}
     $("finTarget"+i).addEventListener("change",e=>{ const v=Math.max(0,+e.target.value||0), cur=S.savings["t"+i]||{saved:0};
       write(()=>db.doc("savings/t"+i).set({...cur,target:v,updatedAt:Date.now()}),`Objectif de ${tName(i)} : ${money(v)}`); });
   });
+
+  // ---------- daily word for Mélina ----------
+  // Same message for both of you on a given day; {m} her name, {w} the other's, {j} days left, {jt} day of work, {e} her savings.
+  const MOTS = [
+    "{m}, chaque journée de taf, c'est un morceau de plage en plus. Tu avances, même quand ça ne se voit pas.",
+    "Plus que {j} jours. Les temples de Chiang Mai t'attendent déjà.",
+    "Courage {m} : aujourd'hui tu bosses, dans quelques mois tu choisis entre mangue sticky rice et pad thaï.",
+    "Jour {jt} du taf. Chaque jour compte, et tu les comptes bien.",
+    "Fatiguée ? Normal. Fière de toi ? Obligatoire.",
+    "Ta cagnotte en est à {e}. Ce n'est pas de l'argent, c'est des couchers de soleil en réserve.",
+    "Une journée difficile ne dure que 24 heures. Le voyage, lui, on va s'en souvenir toute la vie.",
+    "{m}, tu fais exactement ce qu'il faut pour vivre quelque chose d'énorme. Continue.",
+    "Imagine : le bruit des scooters, l'odeur du street food, la chaleur en sortant de l'avion. C'est pour ça.",
+    "Petit rappel : tu es capable de bien plus que tu ne le crois.",
+    "Aujourd'hui, fais juste de ton mieux. C'est largement suffisant.",
+    "Chaque euro mis de côté, c'est un jour de liberté en plus là-bas.",
+    "Le taf passe, le voyage reste. Tiens bon {m}.",
+    "Il y a quelque part une île qui ne sait pas encore qu'on va débarquer.",
+    "{j} jours. C'est moins que ce que tu as déjà traversé.",
+    "Tu n'as pas besoin d'être motivée tous les jours, juste de continuer. Et tu continues.",
+    "Bois de l'eau, respire, et pense aux lanternes qui s'envolent.",
+    "Ce soir, repose-toi vraiment. Tu l'as mérité.",
+    "{m}, le futur toi en tongs te remercie déjà.",
+    "Les journées longues font les voyages longs.",
+    "Rappelle-toi pourquoi tu fais ça : pour toi, pour la liberté, pour les souvenirs.",
+    "Pas besoin d'être parfaite. Juste présente. Le reste suit.",
+    "Bientôt le réveil, ce sera le chant des oiseaux et pas l'alarme du taf.",
+    "Tu es en train de construire ton aventure, un jour après l'autre.",
+    "Courage pour aujourd'hui. {w} pense fort à toi.",
+    "Une pause café, un coup d'œil au moodboard, et c'est reparti.",
+    "Tu te souviendras de ces mois comme de ceux où tu as tout rendu possible.",
+    "Le plus dur, c'est la régularité. Et regarde : tu es là, jour {jt}.",
+    "Les plus beaux paysages se méritent. Celui-là, tu le mérites déjà.",
+    "Aujourd'hui, souris au moins une fois en pensant à une plage de sable blanc.",
+    "{m}, tu es plus forte que ta fatigue.",
+    "Tout ce que tu donnes maintenant, le voyage te le rendra en plus grand.",
+    "On n'avance pas vite tous les jours. Mais on avance. C'est ce qui compte.",
+    "Prends soin de toi : c'est toi le moteur de cette aventure.",
+    "Bientôt, ton seul planning ce sera : plage, temple, marché de nuit.",
+    "Un jour de moins avant de t'entendre dire « wow » devant un paysage.",
+    "Tes efforts sont invisibles aujourd'hui, mais énormes au total.",
+    "Si la journée est lourde, pense au premier repas au bord de la mer.",
+    "{j} jours avant le départ. Chaque matin te rapproche de l'avion.",
+    "Ta détermination, c'est le meilleur billet d'avion qui existe.",
+    "Le courage, ce n'est pas de ne jamais être fatiguée, c'est de continuer quand même.",
+    "Tu gères. Vraiment.",
+    "Les mois passent vite quand on a un rêve au bout.",
+    "Quand ça devient dur, regarde le compte à rebours. Il descend pour toi.",
+    "Une étape à la fois, comme un sac à dos qu'on remplit petit à petit.",
+    "Aujourd'hui compte autant que le jour du départ. C'est lui qui le rend possible.",
+    "Il fait peut-être gris ici, mais là-bas il fait déjà 32 degrés.",
+    "{m}, ton futur carnet de voyage va être rempli de choses incroyables.",
+    "Tu as le droit d'être fatiguée et motivée en même temps.",
+    "Ce n'est pas juste un taf : c'est l'investissement le plus fun de ta vie.",
+    "Chaque petite victoire compte. Celle d'aujourd'hui aussi.",
+    "Les rizières en terrasses ne vont pas se visiter toutes seules. Encore un peu de patience.",
+    "Tu n'es pas seule : on y va ensemble, et on y arrive ensemble.",
+    "Rappelle-toi la première fois que vous avez parlé de ce voyage. Ça devient réel.",
+    "Cette semaine, une petite récompense : un bon resto asiatique, c'est de la préparation.",
+    "Tu es en train de prouver que les rêves se planifient.",
+    "Garde ton énergie pour ce qui compte. Le reste, laisse couler.",
+    "Bientôt, tes seuls dilemmes : quelle île ? quel smoothie ?",
+    "Chaque mois de taf terminé, c'est une étape du voyage débloquée.",
+    "On dit que le voyage commence le jour où on le décide. Le tien a commencé il y a longtemps.",
+    "Ta persévérance est impressionnante, même les jours où tu ne la sens pas.",
+    "Ferme les yeux deux secondes : soleil, mer turquoise, aucun mail. Voilà.",
+    "{m}, tu fais un travail de fou. Le voyage sera à la hauteur.",
+    "Même les jours moyens te rapprochent du départ.",
+    "Les étoiles au-dessus d'une plage en Thaïlande valent bien quelques journées chargées.",
+    "Tu n'as rien à prouver à personne. Tu le fais pour toi, et c'est beau.",
+    "Aujourd'hui : un pas de plus vers le grand départ.",
+    "Les gens qui réalisent leurs rêves ne sont pas plus forts. Ils continuent, comme toi.",
+    "La fatigue passe. Les souvenirs restent.",
+    "Bientôt tu apprendras à dire « merci » en thaï : khop khun kha.",
+    "{j} jours, c'est juste une saison. Et après, c'est l'été toute l'année.",
+    "Pense à un truc qui te fait rire aujourd'hui. Et garde-le pour le raconter là-bas.",
+    "Ta cagnotte grandit, ton aventure aussi.",
+    "Personne ne voit tous tes efforts. Nous, on les voit.",
+    "Fais-toi confiance : tu as déjà tenu {jt} jours.",
+    "Une bonne nuit de sommeil, c'est aussi de la préparation de voyage.",
+    "Tu vas adorer cette sensation : poser ton sac dans une nouvelle ville.",
+    "Rien de grand ne se fait en un jour. Mais ça se fait.",
+    "Le compte à rebours ne s'arrête jamais, et toi non plus.",
+    "Ajoute une envie dans « Nos envies » aujourd'hui : ça fait du bien de rêver un peu.",
+    "Tu es en train d'écrire le début d'une super histoire.",
+    "Courage {m}. Demain sera plus léger.",
+    "Les journées sont longues, mais les mois, eux, filent.",
+    "Bientôt le bruit des vagues remplacera celui des réunions.",
+    "Tu as choisi l'aventure. C'est déjà la partie la plus difficile.",
+    "Aujourd'hui, souviens-toi : tu n'as pas besoin de tout porter seule.",
+    "Le plus beau voyage, c'est celui qu'on a préparé avec le cœur.",
+    "Chaque matin difficile vaut un matin au bord de la mer.",
+    "Ta régularité, c'est ton super-pouvoir.",
+    "On sera bientôt assis dans un tuk-tuk à rire de tout ça.",
+    "Prends une minute pour toi aujourd'hui. Rien qu'une. Ça compte.",
+    "Les plus belles photos de ta vie n'ont pas encore été prises.",
+    "Tu travailles pour quelque chose qui en vaut vraiment la peine.",
+    "{m}, ne sous-estime jamais ce que tu accomplis en silence.",
+    "La route est longue, mais la destination est incroyable.",
+    "Chaque jour où tu continues est une victoire.",
+    "Il y a un marché de nuit qui attend que tu goûtes à tout.",
+    "Tu ne fais pas que travailler : tu achètes ta liberté.",
+    "Sois douce avec toi aujourd'hui. Tu fais déjà énormément.",
+    "Encore un jour de plus dans la poche, et un de moins avant le départ.",
+    "Les rêves ont besoin de patience. Le tien est en bonne voie.",
+    "Ce voyage sera à ton image : courageux et lumineux.",
+    "Tu seras fière de toi le jour du départ. Commence à l'être aujourd'hui.",
+  ];
+  // Special days take priority over the rotation.
+  function milestoneMot(j, jt){
+    if(j===0) return "C'est le grand jour {m} ! Tout ce travail mène à ce moment. Bon voyage !";
+    if(j===1) return "Demain, on décolle. {m}, tu l'as fait. Tous ces mois, c'était pour maintenant.";
+    if(j===7) return "Plus qu'une semaine ! Le sac, les papiers, et le sourire : tout est presque prêt.";
+    if(j===30) return "Un mois avant le départ. Le dernier sprint, {m} : tu y es presque.";
+    if(j===50) return "50 jours. On peut commencer à compter sur les doigts… de quelques mains.";
+    if(j===100) return "100 jours avant le départ ! C'est officiel, la dernière ligne droite commence.";
+    if(jt===1) return "Premier jour du taf, {m}. C'est le début de quelque chose d'immense.";
+    if(jt>1 && jt%30===0) return `Déjà ${Math.round(jt/30)} mois de taf derrière toi. Prends le temps d'être fière, {m}.`;
+    return null;
+  }
+  const localISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+  function motDuJour(){
+    const t=T(), today=localISO();
+    const j=t.departure? Math.max(0,dayDiff(t.departure)) : null;
+    const jt=t.workStart? Math.max(0,-dayDiff(t.workStart)+1) : null;
+    const dayNum=Math.floor(new Date(today+"T12:00:00Z").getTime()/864e5);
+    let tpl=(j!=null&&jt!=null&&milestoneMot(j,jt)) || null;
+    if(!tpl){
+      // a stride coprime with the list length visits every message before repeating, in a mixed order
+      let i=((dayNum*37)%MOTS.length+MOTS.length)%MOTS.length, tries=0;
+      while(tries<MOTS.length){ const m=MOTS[i]; if((!m.includes("{j}")||j!=null)&&(!m.includes("{jt}")||jt)&&(!m.includes("{e}")||savedOf(1)>0)) break; i=(i+1)%MOTS.length; tries++; }
+      tpl=MOTS[i];
+    }
+    return tpl.replace(/\{m\}/g,tName(1)).replace(/\{w\}/g,tName(0)).replace(/\{j\}/g,String(j)).replace(/\{jt\}/g,String(jt)).replace(/\{e\}/g,money(savedOf(1)));
+  }
+  function renderMot(){
+    const box=$("motCard"), today=localISO(), note=S.notes.find(n=>n.id===today)||null, mine=myIdx();
+    const custom=note&&note.text? note : null;
+    const authorIdx=custom? (custom.owner==="t1"?1:0) : null;
+    box.replaceChildren(...[
+      h("div",{class:"label",text:`Le mot du jour pour ${tName(1)}`}),
+      h("p",{class:"mot",text:custom? custom.text : motDuJour()}),
+      h("div",{class:"motfoot"},
+        custom? h("span",{class:"muted",text:"— "+tName(authorIdx)}) : h("span"),
+        h("span",{class:"sp"}),
+        h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(!!(note&&note.liked)),"aria-label":"J'aime ce mot",title:note&&note.liked?`${tName(1)} a aimé`:"J'aime",
+          onclick:()=>{ const v=!(note&&note.liked); write(()=>note? db.doc("notes/"+today).update({liked:v}) : db.doc("notes/"+today).set({liked:v,createdAt:Date.now()}), v&&mine===1?`Merci ${tName(1)} ❤️`:null); }},svg(ICON.heart)),
+        mine===0 && !S.motEdit? h("button",{class:"linkbtn",type:"button",text:custom?"Modifier mon mot":"Écrire mon mot du jour",onclick:()=>{ S.motEdit=true; S.drafts["mot"]=custom?custom.text:""; renderMot(); }}) : null),
+      S.motEdit? h("form",{class:"cmtform",onsubmit:async e=>{ e.preventDefault(); const text=(S.drafts["mot"]||"").trim();
+          const ok = text? await write(()=>note? db.doc("notes/"+today).update({text,owner:"t"+(mine??0)}) : db.doc("notes/"+today).set({text,owner:"t"+(mine??0),createdAt:Date.now()}),"Mot du jour enregistré")
+                         : note? await write(()=>db.doc("notes/"+today).update({text:""}),"Mot automatique rétabli") : true;
+          if(ok){ S.motEdit=false; renderMot(); } }},
+        h("input",{type:"text",maxlength:"280",placeholder:`Un mot pour ${tName(1)} aujourd'hui`,"aria-label":"Mot du jour","data-draft":"mot",value:S.drafts["mot"]||"",oninput:e=>{ S.drafts["mot"]=e.target.value; }}),
+        h("button",{class:"btn sm",type:"submit",text:"Publier"}),
+        h("button",{class:"btn sm ghost",type:"button",text:"Annuler",onclick:()=>{ S.motEdit=false; renderMot(); }})) : null].filter(Boolean));
+  }
 
   // ---------- goals ----------
   function goalItem(g, compact){
@@ -1860,7 +2026,7 @@ textarea{resize:vertical;min-height:70px}
     if(rq) return; rq=true;
     requestAnimationFrame(()=>{ rq=false;
       const ae=document.activeElement, draftKey=ae&&ae.dataset?ae.dataset.draft:null;
-      renderHeader(); renderHero(); renderSavings(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderPhotos(); renderWishes(); renderFlights(); renderCountryChips(); renderWho();
+      renderHeader(); renderHero(); renderSavings(); renderMot(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderPhotos(); renderWishes(); renderFlights(); renderCountryChips(); renderWho();
       const cs=T().countries.join(","); if(cs!==lastCountries){ lastCountries=cs; MAP.paintLand(); if(MAP.svg) MAP.fit(true); fillCountrySelect($("sCountry"),$("sCountry").value||T().countries[0]); }
       if(currentView==="reglages" && !S.settingsDirty) fillSettings();
       if(draftKey){ const el=[...document.querySelectorAll("[data-draft]")].find(x=>x.dataset.draft===draftKey); if(el){ el.focus(); const n=el.value.length; try{ el.setSelectionRange(n,n); }catch(e){} } }
@@ -1875,7 +2041,7 @@ textarea{resize:vertical;min-height:70px}
     if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
     try{ S.me=localStorage.getItem("capse-device"); if(!S.me){ S.me="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("capse-device",S.me); } }
     catch(e){ S.me="d_"+Math.random().toString(36).slice(2,12); }
-    const seen=new Set(); const need=12;
+    const seen=new Set(); const need=13;
     const timer=setTimeout(()=>{ if(seen.size<need) notice("Les données mettent du temps à arriver. Vérifie ta connexion, la page se mettra à jour toute seule."); },10000);
     const once=(k,snap)=>{ if(!snap.metadata.fromCache && !seen.has(k)){ seen.add(k); if(seen.size>=need){ clearTimeout(timer); if(/^(Les données|Impossible)/.test($("notice").textContent)) notice(""); } } };
     const onErr=e=>{ clearTimeout(timer); if(e.code==="no_db") notice("La base de données n'est pas encore branchée : dans Vercel, ouvre le projet, onglet Storage, ajoute Upstash Redis puis redéploie."); else if(seen.size<need) notice("Impossible de joindre le serveur pour l'instant. La page réessaie toute seule."); };
@@ -1890,6 +2056,7 @@ textarea{resize:vertical;min-height:70px}
     db.collection("watches").onSnapshot(q=>{ S.watches=q.docs.map(d=>({id:d.id,...d.data()})); once("wa",q); renderAll(); },onErr);
     db.collection("fares").onSnapshot(q=>{ S.fares=q.docs.map(d=>({id:d.id,...d.data()})); once("fa",q); renderAll(); },onErr);
     db.collection("alerts").onSnapshot(q=>{ S.alerts=q.docs.map(d=>({id:d.id,...d.data()})); once("al",q); renderAll(); },onErr);
+    db.collection("notes").onSnapshot(q=>{ S.notes=q.docs.map(d=>({id:d.id,...d.data()})); once("no",q); renderAll(); },onErr);
     db.collection("savings").onSnapshot(q=>{ const o={}; q.docs.forEach(d=>o[d.id]=d.data()); S.savings=o; once("v",q); renderAll(); },onErr);
   })();
 })();
