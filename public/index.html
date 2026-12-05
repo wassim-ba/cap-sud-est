@@ -372,6 +372,33 @@ textarea{resize:vertical;min-height:70px}
 .toplist li:first-child{border-top:0}
 .toplist .num{font-weight:600}
 
+/* booking */
+.bookform{display:flex;flex-direction:column;gap:10px;background:var(--sunk);border-radius:12px;padding:12px}
+.booked{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:12px;padding:10px 12px}
+.booked b{font-family:var(--f-display)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+/* visas */
+.visas{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.visa{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.visa-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.visa-head b{font-family:var(--f-display);font-size:1.05rem}
+.visa-rule{display:flex;flex-direction:column;gap:3px;font-size:.88rem}
+.visa-rule .chip{white-space:normal;line-height:1.3;padding-block:3px}
+.pklegend{display:flex;gap:14px;align-items:center;font-size:.82rem;color:var(--muted)}
+.pklegend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.visa-warn{font-size:.85rem;color:var(--bad);font-weight:600}
+.visa form{display:flex;gap:6px;flex-wrap:wrap}
+.visa form input{flex:1 1 110px;padding:7px 10px}
+/* backpack */
+.pkboxes{display:flex;gap:4px}
+.goal.pack{grid-template-columns:auto 1fr auto}
+.check.pk.t0[aria-checked="true"]{background:var(--jade);border-color:var(--jade)}
+.check.pk.t1[aria-checked="true"]{background:var(--ink);border-color:var(--ink)}
+.check.pk.t1 svg{color:var(--bg)}
+.check.pk.t0{border-color:color-mix(in srgb,var(--jade) 55%,var(--line))}
+.check.pk.t1{border-color:color-mix(in srgb,var(--ink) 40%,var(--line))}
+
 /* header gear */
 .gear{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--muted);flex:none}
 .gear svg{width:20px;height:20px}
@@ -396,6 +423,7 @@ textarea{resize:vertical;min-height:70px}
 .dep .amt{font-family:var(--f-mono);font-weight:500;white-space:nowrap}
 .dep .amt.plus{color:var(--ok)}
 .dep .amt.minus{color:var(--bad)}
+.dep .amt.exp{color:var(--jade)}
 .dep form{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
 .dep form input{flex:1 1 110px;padding:7px 10px}
 .advice{display:flex;flex-direction:column;gap:8px}
@@ -532,6 +560,11 @@ textarea{resize:vertical;min-height:70px}
         <div class="card-head"><h2>Le parcours</h2><div class="daysum" id="daySum"></div></div>
         <ol class="route" id="route"></ol>
       </div>
+      <div class="card c12" id="visaCard">
+        <div class="card-head"><h2>Visas et durées de séjour</h2><a class="linkbtn" href="https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" target="_blank" rel="noopener noreferrer">Vérifier sur France Diplomatie</a></div>
+        <p class="muted" style="margin:0;font-size:.85rem">Calculé à partir de la date de départ et du nombre de jours de chaque étape, pour un passeport français. Les règles changent : vérifiez-les avant de partir, et corrigez-les ici si besoin.</p>
+        <div id="visaList" class="visas"></div>
+      </div>
       <div class="card c5" id="stopCard">
         <h3 id="stopFormTitle">Ajouter une étape ou un endroit visité</h3>
         <form id="stopForm" style="display:flex;flex-direction:column;gap:8px">
@@ -561,7 +594,26 @@ textarea{resize:vertical;min-height:70px}
 
   <!-- OBJECTIFS -->
   <section class="view" id="v-objectifs" hidden>
-    <div class="grid">
+    <div class="objnav seg" role="group" aria-label="Partie" style="margin-bottom:14px">
+      <button type="button" data-o="goals" aria-pressed="true">Objectifs</button>
+      <button type="button" data-o="pack" aria-pressed="false">Sac à dos</button>
+    </div>
+    <div class="grid" id="o-pack" hidden>
+      <div class="card c12">
+        <div class="card-head"><h2>Le sac à dos</h2></div>
+        <div class="stats" id="packProg" style="grid-template-columns:repeat(2,1fr)"></div>
+        <form id="packForm" class="row">
+          <input class="grow" type="text" id="pTitle" maxlength="100" placeholder="Ex. Lunettes de soleil" required aria-label="Affaire">
+          <select id="pCat" style="flex:0 1 140px" aria-label="Catégorie"></select>
+          <select id="pWho" style="flex:0 1 190px" aria-label="Qui l'emporte"></select>
+          <button class="btn" type="submit">Ajouter</button>
+        </form>
+        <div class="chips" id="packFilter"></div>
+        <ul class="goals" id="packList"></ul>
+        <p class="muted" style="font-size:.82rem;margin:0">« Chacun le sien » : une case par personne. « … pour les deux » : une seule affaire, portée par la personne indiquée, pour ne pas la prendre en double.</p>
+      </div>
+    </div>
+    <div class="grid" id="o-goals">
       <div class="card c12">
         <div class="card-head"><h2>Nos objectifs avant le départ</h2><span class="muted num" id="goalCount"></span></div>
         <form id="goalForm" class="row">
@@ -844,7 +896,7 @@ textarea{resize:vertical;min-height:70px}
   const cname = a2 => { if(!a2) return "?"; try{ return (regionNames&&regionNames.of(a2))||a2; }catch(e){ return a2; } };
 
   // ---------- state ----------
-  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], deposits:[], watches:[], fares:[], alerts:[], notes:[], savings:{}, me:null, canWrite:true,
+  const S = { tripDoc:null, goals:[], stops:[], posts:[], photos:[], wishes:[], comments:[], deposits:[], watches:[], fares:[], alerts:[], notes:[], packing:[], savings:{}, me:null, canWrite:true,
     goalFilter:"Tout", postFilter:"Tout", confirm:null, editGoal:null, editStop:null,
     draft:{lat:null,lon:null,src:null,status:"prevu"}, mapCountry:"all", mapStatus:"all", sel:null, settingsDirty:false, rates:null };
   let db=null, user=null;
@@ -963,11 +1015,12 @@ textarea{resize:vertical;min-height:70px}
   const round2 = n => Math.round((+n||0)*100)/100;
   const depsOf = i => S.deposits.filter(d=>d.who==="t"+i);
   const baseOf = i => +((S.savings["t"+i]||{}).saved)||0;
-  const savedOf = i => round2(baseOf(i)+depsOf(i).reduce((a,d)=>a+(+d.amount||0),0));
+  const savedOf = i => round2(baseOf(i)+depsOf(i).filter(d=>d.kind!=="expense").reduce((a,d)=>a+(+d.amount||0),0));
+  const spentOf = i => round2(depsOf(i).filter(d=>d.kind==="expense").reduce((a,d)=>a-(+d.amount||0),0));
   const targetOf = i => +((S.savings["t"+i]||{}).target)||0;
   const ymd = d => d.toISOString().slice(0,10);
   const thisMonth = () => ymd(new Date()).slice(0,7);
-  const monthOf = i => round2(depsOf(i).filter(d=>(d.date||"").slice(0,7)===thisMonth()).reduce((a,d)=>a+(+d.amount||0),0));
+  const monthOf = i => round2(depsOf(i).filter(d=>d.kind!=="expense"&&(d.date||"").slice(0,7)===thisMonth()).reduce((a,d)=>a+(+d.amount||0),0));
   const monthsLeft = () => { const dep=T().departure; if(!dep) return null; const d=dayDiff(dep); return d>0? Math.max(d/30.44,0.5) : 0; };
   const signed = n => (n>0?"+":n<0?"−":"")+money(Math.abs(n));
 
@@ -994,7 +1047,8 @@ textarea{resize:vertical;min-height:70px}
     const total=savedOf(0)+savedOf(1), target=targetOf(0)+targetOf(1), left=Math.max(0,target-total);
     $("finTotal").textContent=money(total);
     $("finBar").style.width=(target?Math.min(100,total/target*100):0)+"%";
-    $("finLine").textContent = target ? `sur ${money(target)} d'objectif · ${Math.round(Math.min(100,total/target*100))} %` : "Fixez vos objectifs ci-dessous pour suivre l'avancée.";
+    const spent=spentOf(0)+spentOf(1);
+    $("finLine").textContent = (target ? `sur ${money(target)} d'objectif · ${Math.round(Math.min(100,total/target*100))} %` : "Fixez vos objectifs ci-dessous pour suivre l'avancée.") + (spent? ` · dont ${money(spent)} déjà payés (billets…)` : "");
     const stat=(label,val,sub)=>h("div",{class:"stat"},h("span",{class:"label",text:label}),h("b",{class:"num",text:val}),sub?h("span",{class:"muted",style:"font-size:.78rem",text:sub}):null);
     $("finStats").replaceChildren(
       stat("Il reste",target?money(left):"—",target&&!left?"Objectif atteint !":null),
@@ -1009,6 +1063,7 @@ textarea{resize:vertical;min-height:70px}
       if(tg){ info.append(h("div",null, rest? h("span",null,"Il reste ",h("b",{text:money(rest)}), ml? h("span",null," → ",h("b",{text:money(Math.ceil(rest/ml))}),"/mois"):null) : h("b",{text:"Objectif atteint 🎉"}))); }
       else info.append(h("div",{text:"Pas encore d'objectif."}));
       info.append(h("div",null,"Ce mois-ci : ",h("b",{text:signed(monthOf(i))})));
+      if(spentOf(i)) info.append(h("div",null,"Déjà payé pour le voyage : ",h("b",{text:money(spentOf(i))})," · disponible : ",h("b",{text:money(saved-spentOf(i))})));
       const ti=$("finTarget"+i); if(document.activeElement!==ti) ti.value=tg||"";
       const di=$("finDate"+i); if(!di.value) di.value=ymd(new Date());
     });
@@ -1041,7 +1096,7 @@ textarea{resize:vertical;min-height:70px}
     let month=null;
     rows.forEach(d=>{
       const m=(d.date||"").slice(0,7);
-      if(m!==month){ month=m; const sum=round2(rows.filter(x=>(x.date||"").slice(0,7)===m).reduce((a,x)=>a+(+x.amount||0),0));
+      if(m!==month){ month=m; const sum=round2(rows.filter(x=>x.kind!=="expense"&&(x.date||"").slice(0,7)===m).reduce((a,x)=>a+(+x.amount||0),0));
         const dt=new Date(m+"-15T12:00:00"); box.append(h("div",{class:"month"},h("span",{text:isNaN(dt)?"Sans date":dt.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}).replace(/^./,c=>c.toUpperCase())}),h("span",{class:"num muted",text:signed(sum)}))); }
       box.append(depRow(d));
     });
@@ -1065,7 +1120,7 @@ textarea{resize:vertical;min-height:70px}
     return h("div",{class:"dep"},
       h("span",{class:"day",text:dt? String(dt.getDate()).padStart(2,"0")+" "+MONTHS[dt.getMonth()] : "—"}),
       h("div",{class:"what"}, whoChip(d.who), d.note? h("span",{text:d.note}):null),
-      h("span",{class:"amt "+(amt>=0?"plus":"minus"),text:signed(amt)}),
+      h("span",{class:"amt "+(d.kind==="expense"?"exp":amt>=0?"plus":"minus"),title:d.kind==="expense"?"Payé pour le voyage, compté dans l'épargne":null,text:d.kind==="expense"?"payé "+money(-amt):signed(amt)}),
       h("div",{style:"display:flex"},
         h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>{ S.editDep=editing?null:d.id; renderHistory(); }},svg(ICON.edit)),
         h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("deposits/"+d.id).delete(),"Ligne supprimée"),renderHistory)},svg(ICON.trash),confirming?"Sûr ?":null)),
@@ -1836,8 +1891,15 @@ textarea{resize:vertical;min-height:70px}
       w.maxStops==="0"?"Direct":w.maxStops==="1"?"1 escale max":null, w.maxPrice?`Alerte < ${w.maxPrice} €`:null].filter(Boolean);
     const card=h("article",{class:"card watch"+(paused?" paused":"")},
       h("div",{class:"card-head"},h("div",{class:"route",text:`${apName(w.from)||"Paris"} → ${watchLabel(w)}`}),
-        h("div",{class:"chips"},paused?h("span",{class:"chip",text:"En pause"}):null)),
+        h("div",{class:"chips"},w.booked?h("span",{class:"chip ok",text:"Réservé"}):paused?h("span",{class:"chip",text:"En pause"}):null)),
       h("div",{class:"chips"},chips.map(c=>h("span",{class:"chip",text:c}))));
+    if(w.booked){
+      const b=w.booked, n=(b.persons||[]).length||1;
+      card.append(h("div",{class:"booked"},
+        h("span",null,h("b",{text:`Réservé : ${b.price} €`}),n>1?` × ${n} = ${b.price*n} €`:"",` · ${shortDay(b.departAt)}`,b.note?" · "+b.note:""),
+        h("span",{class:"muted",style:"font-size:.82rem;flex:1 1 160px",text:"Noté dans Argent, surveillance arrêtée."}),
+        h("button",{class:"btn sm ghost",type:"button",text:"Annuler la réservation",onclick:()=>cancelBooking(w)})));
+    }
     if(best){
       const stops=best.stops??best.transfers;
       card.append(h("div",{class:"bestrow"},
@@ -1864,10 +1926,12 @@ textarea{resize:vertical;min-height:70px}
     const checking=S.checking[w.id];
     card.append(h("div",{class:"row",style:"align-items:center"},
       h("span",{class:"muted",style:"font-size:.82rem;flex:1 1 160px",text:f&&f.checkedAt? "Vérifié "+ago(f.checkedAt)+(f.errors&&f.errors.length?" · "+f.errors.length+" source(s) en erreur":"") : ""}),
-      h("button",{class:"btn sm",type:"button",disabled:checking||null,text:checking?"Vérification…":"Vérifier maintenant",onclick:()=>checkNow(w)}),
+      w.booked? null : h("button",{class:"btn sm",type:"button",disabled:checking||null,text:checking?"Vérification…":"Vérifier maintenant",onclick:()=>checkNow(w)}),
+      w.booked? null : h("button",{class:"btn sm ghost",type:"button",text:"✓ Réservé",title:"J'ai acheté ce billet",onclick:()=>{ S.bookingFor=S.bookingFor===w.id?null:w.id; renderWatches(); }}),
       h("button",{class:"iconbtn",type:"button","aria-label":"Modifier",onclick:()=>editWatch(w)},svg(ICON.edit)),
-      h("button",{class:"btn sm ghost",type:"button",text:paused?"Reprendre":"Pause",onclick:()=>write(()=>db.doc("watches/"+w.id).update({enabled:paused}),paused?"Surveillance reprise":"Surveillance en pause")}),
+      w.booked? null : h("button",{class:"btn sm ghost",type:"button",text:paused?"Reprendre":"Pause",onclick:()=>write(()=>db.doc("watches/"+w.id).update({enabled:paused}),paused?"Surveillance reprise":"Surveillance en pause")}),
       h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,async()=>{ if(await write(()=>db.doc("watches/"+w.id).delete(),"Trajet supprimé")){ try{ await db.doc("fares/"+w.id).delete(); }catch(e){} } },renderWatches)},svg(ICON.trash),confirming?"Sûr ?":null)));
+    if(S.bookingFor===w.id && !w.booked) card.append(bookingForm(w,f));
     if(f && f.errors && f.errors.length) card.append(h("details",null,h("summary",{class:"muted",style:"font-size:.82rem;cursor:pointer",text:"Détails des erreurs"}),h("ul",{class:"muted",style:"font-size:.8rem"},f.errors.map(e=>h("li",{text:e})))));
     return card;
   }
@@ -2021,6 +2085,170 @@ textarea{resize:vertical;min-height:70px}
   }
   initPush(); loadFlySources(); setWType("ow");
 
+  // ---------- 1. flights booked -> budget ----------
+  function bookingForm(w, f){
+    const best=f&&f.best, key="book:"+w.id, d=k=>S.drafts[key+":"+k];
+    if(d("price")===undefined){ S.drafts[key+":price"]=String(best?best.price:""); S.drafts[key+":date"]=best&&best.departAt||w.dateFrom; S.drafts[key+":who"]="both"; S.drafts[key+":note"]=best&&best.airline||""; }
+    const inp=(k,attrs)=>h("input",{...attrs,"data-draft":key+":"+k,value:d(k)||"",oninput:e=>{ S.drafts[key+":"+k]=e.target.value; }});
+    const who=h("select",{"aria-label":"Pour qui",onchange:e=>{ S.drafts[key+":who"]=e.target.value; }},
+      h("option",{value:"both",text:"Pour nous deux"}),h("option",{value:"t0",text:"Pour "+tName(0)}),h("option",{value:"t1",text:"Pour "+tName(1)}));
+    who.value=d("who")||"both";
+    return h("form",{class:"bookform",onsubmit:async e=>{ e.preventDefault(); await confirmBooking(w); }},
+      h("div",{class:"label",text:"Billet réservé"}),
+      h("div",{class:"fields"},
+        h("label",{class:"field"},"Prix par personne (€)",inp("price",{type:"number",min:"1",step:"1",required:true})),
+        h("label",{class:"field"},"Date du vol",inp("date",{type:"date",required:true})),
+        h("label",{class:"field"},"Pour qui",who),
+        h("label",{class:"field"},"Compagnie, référence…",inp("note",{type:"text",maxlength:"80"}))),
+      h("div",{class:"row"},h("button",{class:"btn sm",type:"submit",text:"Enregistrer la réservation"}),h("button",{class:"btn sm ghost",type:"button",text:"Annuler",onclick:()=>{ S.bookingFor=null; renderWatches(); }})));
+  }
+  async function confirmBooking(w){
+    const key="book:"+w.id, price=Math.round(+S.drafts[key+":price"]||0), date=S.drafts[key+":date"]||w.dateFrom, whoSel=S.drafts[key+":who"]||"both", note=(S.drafts[key+":note"]||"").trim();
+    if(price<=0){ toast("Indique le prix du billet."); return; }
+    const persons= whoSel==="both"? ["t0","t1"] : [whoSel];
+    const route=`Paris → ${watchLabel(w)}`;
+    // 1. the tickets are paid from the pot: one expense per traveller
+    for(const p of persons){ if(!await write(()=>db.collection("deposits").add({who:p,amount:-price,kind:"expense",bookingWatch:w.id,date:new Date().toISOString().slice(0,10),note:`✈ Billet ${route}${note?" · "+note:""}`,by:S.me,createdAt:Date.now()}))) return; }
+    // 2. stop watching this route
+    await write(()=>db.doc("watches/"+w.id).update({enabled:false,booked:{price,persons,departAt:date,note,at:Date.now()}}));
+    // 3. tick the "book the tickets" goal if there is one
+    const g=S.goals.find(x=>!x.done && /billet|vol|avion/i.test(x.title||""));
+    if(g) await write(()=>db.doc("goals/"+g.id).update({done:true,doneBy:S.me,doneAt:Date.now()}));
+    ["price","date","who","note"].forEach(k=>delete S.drafts[key+":"+k]); S.bookingFor=null;
+    toast(`Réservé ! ${price*persons.length} € notés dans Argent${g?" · objectif coché":""}`);
+  }
+  async function cancelBooking(w){
+    for(const d of S.deposits.filter(x=>x.bookingWatch===w.id)){ await write(()=>db.doc("deposits/"+d.id).delete()); }
+    await write(()=>db.doc("watches/"+w.id).update({enabled:true,booked:null}),"Réservation annulée, surveillance reprise");
+  }
+
+  // ---------- 2. visas ----------
+  // Defaults for a French passport, to check before leaving (they change). Editable per country in the app.
+  const VISA_RULES = {
+    TH:{days:30,type:"exempt",how:"Sans visa · prolongeable 30 j sur place (1 900 THB)",form:"TDAC (carte d'arrivée en ligne) dans les 3 jours avant l'arrivée",check:"Passée de 60 à 30 jours en 2026 selon plusieurs sources : à vérifier"},
+    VN:{days:45,type:"exempt",how:"Sans visa · e-visa de 90 j si plus long (≈ 25 USD)"},
+    KH:{days:30,type:"evisa",how:"e-visa avant le départ (≈ 30 USD) ou visa à l'arrivée"},
+    LA:{days:30,type:"evisa",how:"e-visa ou visa à l'arrivée (selon le poste-frontière)"},
+    ID:{days:30,type:"voa",how:"e-VOA en ligne ou à l'arrivée · prolongeable une fois 30 j"},
+    MY:{days:90,type:"exempt",how:"Sans visa",form:"MDAC (carte d'arrivée en ligne) dans les 3 jours avant"},
+    SG:{days:90,type:"exempt",how:"Sans visa",form:"SG Arrival Card dans les 3 jours avant"},
+    PH:{days:30,type:"exempt",how:"Sans visa",form:"eTravel en ligne avant l'arrivée"},
+    MM:{days:28,type:"evisa",how:"e-visa avant le départ"},
+    BN:{days:90,type:"exempt",how:"Sans visa"},
+    TL:{days:30,type:"voa",how:"Visa à l'arrivée"},
+  };
+  const visaRule = cc => ({...(VISA_RULES[cc]||{days:null,type:"unknown",how:"Règles à vérifier"}), ...((T().visaRules||{})[cc]||{})});
+  const addDaysISO = (iso,n) => { const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+  /** Consecutive stops in the same country = one entry, dated from the departure day. */
+  function visaEntries(){
+    const t=T(), stops=sortedStops(); const out=[]; let day=0;
+    for(const s of stops){
+      if(!s.cc) continue;
+      const days=+s.days||0;
+      const last=out[out.length-1];
+      if(last && last.cc===s.cc){ last.days+=days; last.stops.push(s.place); if(!days) last.unknown=true; }
+      else out.push({cc:s.cc,start:day,days,stops:[s.place],unknown:!days});
+      day+=days;
+    }
+    // countries chosen in Réglages but without any stop yet
+    for(const cc of t.countries) if(!out.some(e=>e.cc===cc) && FLY_COUNTRIES[cc]) out.push({cc,start:null,days:0,stops:[],unknown:true,noStop:true});
+    // dates are known up to (and including the start of) the first stop without a number of days
+    let known=true;
+    for(const e of out){ if(!t.departure || e.start==null || !known) break; e.from=addDaysISO(t.departure,e.start); if(e.unknown){ known=false; continue; } e.to=addDaysISO(t.departure,e.start+Math.max(1,e.days)-1); }
+    return out;
+  }
+  function renderVisas(){
+    const box=$("visaList"); if(!box) return; box.replaceChildren();
+    const entries=visaEntries();
+    if(!entries.length){ box.append(h("div",{class:"empty",text:"Ajoute des étapes sur la carte (avec leur nombre de jours) pour voir les visas et les durées de séjour."})); return; }
+    entries.forEach(e=>{
+      const r=visaRule(e.cc), over=r.days&&!e.unknown&&e.days>r.days, key="visa:"+e.cc, editing=S.visaEdit===e.cc;
+      const status= e.noStop? h("span",{class:"chip",text:"Pas encore d'étape"})
+        : e.unknown? h("span",{class:"chip mango",text:"Durée à préciser"})
+        : over? h("span",{class:"chip bad",text:`Dépasse de ${e.days-r.days} j`})
+        : h("span",{class:"chip ok",text:`OK · ${e.days} j sur ${r.days}`});
+      const todo = r.type==="evisa"? "Faire l'e-visa "+cname(e.cc) : r.form? `Remplir ${r.form.split(" ")[0]} (${cname(e.cc)})` : null;
+      const goalExists = todo && S.goals.some(g=>(g.title||"").toLowerCase()===todo.toLowerCase());
+      box.append(h("div",{class:"visa"},
+        h("div",{class:"visa-head"},h("b",{text:cname(e.cc)}),status),
+        h("div",{class:"muted",style:"font-size:.88rem",text:[e.from? (e.to? `${shortDay(e.from)} → ${shortDay(e.to)}` : `à partir du ${shortDay(e.from)}`):null, e.stops.length? e.stops.slice(0,4).join(", ")+(e.stops.length>4?"…":""):null].filter(Boolean).join(" · ")}),
+        h("div",{class:"visa-rule"},h("span",{text:`${r.days?r.days+" j max · ":""}${r.how}`}), r.form? h("span",{class:"muted",text:"+ "+r.form}):null, r.check? h("span",{class:"chip mango",style:"align-self:flex-start",text:r.check}):null),
+        over? h("div",{class:"visa-warn",text:`Votre séjour prévu (${e.days} j) dépasse la durée autorisée. Raccourcissez les étapes, prévoyez une sortie du pays, une prolongation ou un visa.`}):null,
+        h("div",{class:"row",style:"align-items:center"},
+          todo&&!goalExists? h("button",{class:"btn sm ghost",type:"button",text:"Ajouter aux objectifs",onclick:()=>{
+            const due = e.from? addDaysISO(e.from, r.type==="evisa"?-21:-3) : null;
+            write(()=>db.collection("goals").add({title:todo,cat:T().goalCats.includes("Papiers")?"Papiers":T().goalCats[0],owner:"both",due,done:false,by:S.me,createdAt:Date.now()}),"Ajouté aux objectifs"); }}) : todo? h("span",{class:"muted",style:"font-size:.82rem",text:"✓ Dans vos objectifs"}):null,
+          h("span",{class:"sp",style:"flex:1"}),
+          h("button",{class:"linkbtn",type:"button",text:editing?"Fermer":"Corriger la règle",onclick:()=>{ S.visaEdit=editing?null:e.cc; renderVisas(); }})),
+        editing? editForm(key,[{name:"days",type:"number",value:r.days||"",label:"Jours max"},{name:"how",type:"text",max:"90",value:r.how||"",label:"Règle (ex. e-visa 30 j)"}],
+          v=>{ const rules={...(T().visaRules||{})}; rules[e.cc]={days:Math.max(0,+v.days||0)||null,how:(v.how||"").trim()||r.how,type:r.type,check:null}; return saveTrip({visaRules:rules},"Règle enregistrée").then(ok=>{ if(ok) S.visaEdit=null; return ok; }); }) : null));
+    });
+  }
+
+  // ---------- 3. backpack ----------
+  const PACK_CATS=["Papiers","Vêtements","Toilette","Santé","Tech","Divers"];
+  const packStyle = c => { const n=Math.max(0,PACK_CATS.indexOf(c))%6; return `--cf:var(--c${n});--cb:var(--c${n}-bg)`; };
+  // who: "each" = chacun le sien, "t0"/"t1" = one for both, carried by that person
+  function packTemplate(){
+    const t=T(), m=t.departure? new Date(t.departure+"T12:00:00").getMonth() : 5;
+    const rainy = m>=4&&m<=9 && t.countries.some(c=>["TH","VN","KH","LA","MM","PH"].includes(c));
+    const needPhotos = t.countries.some(c=>["KH","LA","ID","MM","TL"].includes(c));
+    const L=[
+      ["Passeport (valide 6 mois après le retour)","Papiers","each"],["Copies des papiers sur le téléphone et en ligne","Papiers","each"],["Carte bancaire sans frais + une carte de secours","Papiers","each"],["Attestation d'assurance voyage","Papiers","each"],
+      needPhotos&&["Photos d'identité pour les visas","Papiers","each"],["Un peu de dollars US en petites coupures","Papiers","each"],
+      ["Tenue couvrant épaules et genoux (temples)","Vêtements","each"],["Maillot de bain","Vêtements","each"],["Tongs","Vêtements","each"],["Chaussures de marche légères","Vêtements","each"],["Pull léger pour les bus climatisés","Vêtements","each"],
+      rainy&&["Poncho ou veste de pluie","Vêtements","each"],["Casquette ou chapeau","Vêtements","each"],
+      ["Crème solaire","Toilette","t0"],["Shampooing et gel douche solides","Toilette","each"],["Serviette microfibre","Toilette","each"],["Brosse à dents et dentifrice","Toilette","each"],
+      ["Trousse à pharmacie","Santé","t1"],["Anti-moustiques spécial tropiques","Santé","t0"],["Médicaments personnels + ordonnance","Santé","each"],["Pansements pour ampoules","Santé","t1"],["Gel hydroalcoolique","Santé","each"],
+      ["Adaptateur universel","Tech","t0"],["Batterie externe","Tech","each"],["Téléphone, chargeur et câble","Tech","each"],(rainy||t.countries.includes("ID"))&&["Sac étanche","Tech","t1"],
+      ["Cadenas pour les casiers","Divers","each"],["Gourde (filtrante si possible)","Divers","each"],["Lampe frontale","Divers","t1"],["Bouchons d'oreilles et masque de nuit","Divers","each"],["Sac de jour pliable","Divers","each"],
+    ];
+    return L.filter(Boolean);
+  }
+  S.objTab="goals"; S.packFilter="all";
+  function setObjTab(tab){ S.objTab=tab; document.querySelectorAll(".objnav button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.o===tab))); $("o-goals").hidden=tab!=="goals"; $("o-pack").hidden=tab!=="pack"; try{ localStorage.setItem("capse-objtab",tab); }catch(e){} }
+  document.querySelectorAll(".objnav button").forEach(b=>b.onclick=()=>setObjTab(b.dataset.o));
+  try{ const t=localStorage.getItem("capse-objtab"); if(t) setObjTab(t); }catch(e){}
+  function mustPack(it,p){ return it.who==="each" || it.who===p; }
+  function renderPack(){
+    const items=[...S.packing].sort((a,b)=>PACK_CATS.indexOf(a.cat)-PACK_CATS.indexOf(b.cat)||(a.createdAt||0)-(b.createdAt||0));
+    // progress per person
+    const prog=$("packProg"); prog.replaceChildren(...[0,1].map(i=>{ const p="t"+i, mine=items.filter(it=>mustPack(it,p)), done=mine.filter(it=>it.packed&&it.packed[p]).length;
+      return h("div",{class:"stat"},h("span",{class:"label",text:tName(i)}),h("b",{class:"num",text:mine.length?`${done}/${mine.length}`:"—"}),h("div",{class:"bar"+(i?" mango":"")},h("i",{style:`width:${mine.length?done/mine.length*100:0}%`}))); }));
+    prog.append(h("div",{class:"pklegend",style:"grid-column:1/-1"},h("span",null,h("i",{style:"background:var(--jade)"}),`Case de ${tName(0)}`),h("span",null,h("i",{style:"background:var(--ink)"}),`Case de ${tName(1)}`)));
+    const fl=$("packFilter"); fl.replaceChildren();
+    [["all","Tout"],["todo","À mettre dans le sac"],...PACK_CATS.map(c=>[c,c])].forEach(([v,l],i)=>fl.append(h("button",{class:"chip filter"+(i>1?" cat":""),style:i>1?packStyle(v):null,type:"button","aria-pressed":String(S.packFilter===v),text:l,onclick:()=>{ S.packFilter=v; renderPack(); }})));
+    const me=myIdx()!=null?"t"+myIdx():null;
+    let shown=items;
+    if(S.packFilter==="todo") shown=items.filter(it=>["t0","t1"].some(p=>mustPack(it,p)&&!(it.packed&&it.packed[p])));
+    else if(S.packFilter!=="all") shown=items.filter(it=>it.cat===S.packFilter);
+    const list=$("packList"); list.replaceChildren();
+    shown.forEach(it=>{
+      const key="pk:"+it.id, confirming=S.confirm===key;
+      const box=p=>{ const on=!!(it.packed&&it.packed[p]); return h("button",{class:"check pk "+p,role:"checkbox","aria-checked":String(on),"aria-label":`${on?"Retirer":"Mettre"} « ${it.title} » dans le sac de ${tName(+p.slice(1))}`,title:tName(+p.slice(1)),type:"button",
+        onclick:()=>write(()=>db.doc("packing/"+it.id).update({packed:{[p]:!on}}))},svg(ICON.check)); };
+      const boxes= it.who==="each"? [box("t0"),box("t1")] : [box(it.who)];
+      list.append(h("li",{class:"goal pack"+(boxes.length===1&&it.packed&&it.packed[it.who]||(it.who==="each"&&it.packed&&it.packed.t0&&it.packed.t1)?" done":"")},
+        h("div",{class:"pkboxes"},boxes),
+        h("div",{style:"min-width:0"},h("div",{class:"t",text:it.title}),
+          h("div",{class:"sub"},h("span",{class:"chip cat",style:packStyle(it.cat),text:it.cat}),
+            h("span",{class:"chip "+(it.who==="t0"?"who0":it.who==="t1"?"who1":"whob"),text:it.who==="each"?"Chacun le sien":`${tName(+it.who.slice(1))} l'emporte pour les deux`}))),
+        h("div",{class:"tools"},h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("packing/"+it.id).delete()),renderPack)},svg(ICON.trash),confirming?"Sûr ?":null))));
+    });
+    if(!items.length) list.append(h("li",{class:"empty"},"La liste est vide. ",h("button",{class:"btn sm",type:"button",text:"Remplir avec une liste de base",onclick:fillPackTemplate})," adaptée à vos pays et à la saison."));
+    else if(!shown.length) list.append(h("li",{class:"empty",text:S.packFilter==="todo"?"Tout est dans les sacs. Bon voyage !":"Rien dans cette catégorie."}));
+    const ws=$("pWho"), keep=ws.value; ws.replaceChildren(h("option",{value:"each",text:"Chacun le sien"}),h("option",{value:"t0",text:`${tName(0)} pour les deux`}),h("option",{value:"t1",text:`${tName(1)} pour les deux`})); ws.value=keep||"each";
+    const cs=$("pCat"); if(!cs.options.length) PACK_CATS.forEach(c=>cs.append(h("option",{value:c,text:c})));
+  }
+  async function fillPackTemplate(){
+    const existing=new Set(S.packing.map(x=>(x.title||"").toLowerCase()));
+    const now=Date.now(); let n=0;
+    for(const [title,cat,who] of packTemplate()){ if(existing.has(title.toLowerCase())) continue; const ok=await write(()=>db.collection("packing").add({title,cat,who,packed:{},by:S.me,createdAt:now+n})); if(!ok) return; n++; }
+    toast(`${n} affaires ajoutées à la liste`);
+  }
+  $("packForm").onsubmit=async e=>{ e.preventDefault(); const title=$("pTitle").value.trim(); if(!title) return;
+    if(await write(()=>db.collection("packing").add({title,cat:$("pCat").value,who:$("pWho").value,packed:{},by:S.me,createdAt:Date.now()}))) $("pTitle").value=""; };
+
   // ---------- settings ----------
   function fillCountryAdd(){ const sel=$("rAddCountry"); const t=T(); sel.replaceChildren(h("option",{value:"",text:"Choisir un pays…"}));
     const list=MAP.allA2().filter(c=>!t.countries.includes(c)).sort((a,b)=>cname(a).localeCompare(cname(b),"fr"));
@@ -2111,7 +2339,7 @@ textarea{resize:vertical;min-height:70px}
     if(rq) return; rq=true;
     requestAnimationFrame(()=>{ rq=false;
       const ae=document.activeElement, draftKey=ae&&ae.dataset?ae.dataset.draft:null;
-      renderHeader(); renderHero(); renderSavings(); renderMot(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderPhotos(); renderWishes(); renderFlights(); renderCountryChips(); renderWho();
+      renderHeader(); renderHero(); renderSavings(); renderMot(); renderGoals(); renderMapFilters(); renderStops(); renderPosts(); renderPhotos(); renderWishes(); renderFlights(); renderVisas(); renderPack(); renderCountryChips(); renderWho();
       const cs=T().countries.join(","); if(cs!==lastCountries){ lastCountries=cs; MAP.paintLand(); if(MAP.svg) MAP.fit(true); fillCountrySelect($("sCountry"),$("sCountry").value||T().countries[0]); }
       if(currentView==="reglages" && !S.settingsDirty) fillSettings();
       if(draftKey){ const el=[...document.querySelectorAll("[data-draft]")].find(x=>x.dataset.draft===draftKey); if(el){ el.focus(); const n=el.value.length; try{ el.setSelectionRange(n,n); }catch(e){} } }
@@ -2126,7 +2354,7 @@ textarea{resize:vertical;min-height:70px}
     if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
     try{ S.me=localStorage.getItem("capse-device"); if(!S.me){ S.me="d_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10); localStorage.setItem("capse-device",S.me); } }
     catch(e){ S.me="d_"+Math.random().toString(36).slice(2,12); }
-    const seen=new Set(); const need=13;
+    const seen=new Set(); const need=14;
     const timer=setTimeout(()=>{ if(seen.size<need) notice("Les données mettent du temps à arriver. Vérifie ta connexion, la page se mettra à jour toute seule."); },10000);
     const once=(k,snap)=>{ if(!snap.metadata.fromCache && !seen.has(k)){ seen.add(k); if(seen.size>=need){ clearTimeout(timer); if(/^(Les données|Impossible)/.test($("notice").textContent)) notice(""); } } };
     const onErr=e=>{ clearTimeout(timer); if(e.code==="no_db") notice("La base de données n'est pas encore branchée : dans Vercel, ouvre le projet, onglet Storage, ajoute Upstash Redis puis redéploie."); else if(seen.size<need) notice("Impossible de joindre le serveur pour l'instant. La page réessaie toute seule."); };
@@ -2142,6 +2370,7 @@ textarea{resize:vertical;min-height:70px}
     db.collection("fares").onSnapshot(q=>{ S.fares=q.docs.map(d=>({id:d.id,...d.data()})); once("fa",q); renderAll(); },onErr);
     db.collection("alerts").onSnapshot(q=>{ S.alerts=q.docs.map(d=>({id:d.id,...d.data()})); once("al",q); renderAll(); },onErr);
     db.collection("notes").onSnapshot(q=>{ S.notes=q.docs.map(d=>({id:d.id,...d.data()})); once("no",q); renderAll(); },onErr);
+    db.collection("packing").onSnapshot(q=>{ S.packing=q.docs.map(d=>({id:d.id,...d.data()})); once("pk",q); renderAll(); },onErr);
     db.collection("savings").onSnapshot(q=>{ const o={}; q.docs.forEach(d=>o[d.id]=d.data()); S.savings=o; once("v",q); renderAll(); },onErr);
   })();
 })();

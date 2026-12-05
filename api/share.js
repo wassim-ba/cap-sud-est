@@ -4,7 +4,7 @@ import { getStore } from "../lib/store.js";
 import { extractUrl, fetchPreview, analyze, analysisEnabled } from "../lib/share.js";
 
 const DEFAULT_KINDS = ["Idée", "Spot", "Bouffe", "Lien", "Vidéo", "Logement"];
-const COLS = ["trip", "goals", "stops", "posts", "savings", "photos", "wishes", "comments", "deposits", "watches", "fares", "alerts", "notes"];
+const COLS = ["trip", "goals", "stops", "posts", "savings", "photos", "wishes", "comments", "deposits", "watches", "fares", "alerts", "notes", "packing"];
 
 function sameKey(a, b) {
   const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
