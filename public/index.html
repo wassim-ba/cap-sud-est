@@ -390,6 +390,54 @@ textarea{resize:vertical;min-height:70px}
 .visa-warn{font-size:.85rem;color:var(--bad);font-weight:600}
 .visa form{display:flex;gap:6px;flex-wrap:wrap}
 .visa form input{flex:1 1 110px;padding:7px 10px}
+/* backpack: illustrated bags */
+.bags{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bag{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--sunk);cursor:pointer;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.bag:hover{transform:translateY(-2px)}
+.bag.sel{border-color:var(--jade);box-shadow:0 0 0 2px var(--jade)}
+.bag.t1.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.bag svg{width:min(130px,80%);height:auto;overflow:visible}
+.bag .bag-body{fill:var(--surface);stroke:var(--bagc);stroke-width:3}
+.bag .bag-flap{fill:var(--bagc)}
+.bag .bag-handle,.bag .bag-strap{fill:none;stroke:var(--bagc);stroke-width:5;stroke-linecap:round}
+.bag .bag-strap{stroke-width:4;opacity:.7}
+.bag .bag-buckle{fill:var(--surface);stroke:var(--bagc);stroke-width:2}
+.bag .bag-pocket{fill:none;stroke:var(--bagc);stroke-width:2.5;opacity:.85}
+.bag .bag-zip{stroke:var(--bagc);stroke-width:2;stroke-dasharray:3 3}
+.bag.t0{--bagc:var(--jade)}
+.bag.t1{--bagc:var(--ink)}
+.bag-name{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin-top:6px}
+.bag-count{font-size:1.3rem;font-weight:500}
+.bag-pct{font-size:.78rem;color:var(--muted);min-height:1em}
+.bag.bump{animation:bagBump .5s .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bagBump{0%{transform:scale(1)}35%{transform:scale(1.07,.94)}65%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+.flytag{position:fixed;z-index:40;pointer-events:none;background:var(--jade);color:var(--on-jade);font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;box-shadow:var(--shadow)}
+.flytag.t1{background:var(--ink);color:var(--bg)}
+/* backpack: list */
+.pklist{display:flex;flex-direction:column;gap:12px}
+.pkperson{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.pkcat{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pkcat-head{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;background:var(--cb);position:relative}
+.pkcat-head b{font-family:var(--f-display);color:var(--cf)}
+.pkcat-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--surface);color:var(--cf)}
+.pkcat-ic svg{width:18px;height:18px}
+.pkcat-bar{grid-column:1/-1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--cf) 18%,transparent);overflow:hidden}
+.pkcat-bar i{display:block;height:100%;background:var(--cf);border-radius:99px;transition:width .4s}
+.pkitems{list-style:none;margin:0;padding:0}
+.pkitem{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.pkitem:first-child{border-top:0}
+.pkitem-txt{display:flex;flex-direction:column;min-width:0}
+.pkitem .t{font-weight:500;overflow-wrap:anywhere}
+.pkitem.done .t{text-decoration:line-through;color:var(--muted)}
+.pkwho{display:flex;gap:6px}
+.pkbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;cursor:pointer;background:transparent;transition:transform .12s,background .15s}
+.pkbtn:active{transform:scale(.9)}
+.pkbtn svg{width:16px;height:16px}
+.pkbtn.t0{border:2px solid var(--jade);color:var(--jade)}
+.pkbtn.t1{border:2px solid var(--ink);color:var(--ink)}
+.pkbtn.t0.on{background:var(--jade);color:var(--on-jade)}
+.pkbtn.t1.on{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){.bag.bump{animation:none}}
 /* backpack */
 .pkboxes{display:flex;gap:4px}
 .goal.pack{grid-template-columns:auto 1fr auto}
@@ -601,7 +649,7 @@ textarea{resize:vertical;min-height:70px}
     <div class="grid" id="o-pack" hidden>
       <div class="card c12">
         <div class="card-head"><h2>Le sac à dos</h2></div>
-        <div class="stats" id="packProg" style="grid-template-columns:repeat(2,1fr)"></div>
+        <div class="bags" id="packProg"></div>
         <form id="packForm" class="row">
           <input class="grow" type="text" id="pTitle" maxlength="100" placeholder="Ex. Lunettes de soleil" required aria-label="Affaire">
           <select id="pCat" style="flex:0 1 140px" aria-label="Catégorie"></select>
@@ -609,8 +657,8 @@ textarea{resize:vertical;min-height:70px}
           <button class="btn" type="submit">Ajouter</button>
         </form>
         <div class="chips" id="packFilter"></div>
-        <ul class="goals" id="packList"></ul>
-        <p class="muted" style="font-size:.82rem;margin:0">« Chacun le sien » : une case par personne. « … pour les deux » : une seule affaire, portée par la personne indiquée, pour ne pas la prendre en double.</p>
+        <div id="packList" class="pklist"></div>
+        <p class="muted" style="font-size:.82rem;margin:0">Touche l'initiale pour mettre l'affaire dans le sac de la personne. « Chacun le sien » : une affaire par personne. « Une pour les deux » : une seule affaire, portée par la personne indiquée. Touche un sac pour n'afficher que ses affaires.</p>
       </div>
     </div>
     <div class="grid" id="o-goals">
@@ -2210,33 +2258,100 @@ textarea{resize:vertical;min-height:70px}
   document.querySelectorAll(".objnav button").forEach(b=>b.onclick=()=>setObjTab(b.dataset.o));
   try{ const t=localStorage.getItem("capse-objtab"); if(t) setObjTab(t); }catch(e){}
   function mustPack(it,p){ return it.who==="each" || it.who===p; }
+  // Category icons (24×24 strokes) for the backpack list.
+  const PACK_ICONS = {
+    "Papiers":'<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8.5 16.5h7"/>',
+    "Vêtements":'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.8 3-4 3S8 5 8 3z"/>',
+    "Toilette":'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    "Santé":'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M12 10v6M9 13h6M9 6V4h6v2"/>',
+    "Tech":'<path d="M9 2v5M15 2v5M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v6"/>',
+    "Divers":'<path d="M12 3l2.2 5.3 5.8.4-4.4 3.8 1.4 5.7L12 15.2 7 18.2l1.4-5.7L4 8.7l5.8-.4z"/>',
+  };
+  const packIcon = c => svg(PACK_ICONS[c]||PACK_ICONS.Divers);
+
+  // One illustrated backpack per person, filled with coloured layers (one per category) as items get packed.
+  function backpack(i, items){
+    const p="t"+i, mine=items.filter(it=>mustPack(it,p)), done=mine.filter(it=>it.packed&&it.packed[p]);
+    const pct=mine.length? done.length/mine.length : 0;
+    const top=24, H=104, x=20, W=80;
+    let y=top+H, layers="";
+    PACK_CATS.forEach((c,n)=>{ const k=done.filter(it=>it.cat===c).length; if(!k||!mine.length) return; const hh=H*k/mine.length; y-=hh;
+      layers+=`<rect x="${x}" y="${y.toFixed(1)}" width="${W}" height="${(hh+.6).toFixed(1)}" fill="var(--c${n})" opacity=".9"/>`; });
+    const NS="http://www.w3.org/2000/svg", s=document.createElementNS(NS,"svg");
+    s.setAttribute("viewBox","0 0 120 140"); s.setAttribute("aria-hidden","true");
+    s.innerHTML=`
+      <defs><clipPath id="bagclip${i}"><rect x="${x}" y="${top}" width="${W}" height="${H}" rx="24"/></clipPath></defs>
+      <path d="M44 26 C44 10 76 10 76 26" class="bag-handle"/>
+      <path d="M22 44 C8 50 8 108 22 118" class="bag-strap"/><path d="M98 44 C112 50 112 108 98 118" class="bag-strap"/>
+      <rect x="${x}" y="${top}" width="${W}" height="${H}" rx="24" class="bag-body"/>
+      <g clip-path="url(#bagclip${i})">${layers}<rect x="${x}" y="${(y-3).toFixed(1)}" width="${W}" height="3" fill="#fff" opacity="${pct>0&&pct<1?.35:0}"/></g>
+      <path d="M${x} 52 C${x} 30 ${x+W} 30 ${x+W} 52 L${x+W} 54 C${x+W-10} 62 ${x+10} 62 ${x} 54 Z" class="bag-flap"/>
+      <rect x="54" y="50" width="12" height="9" rx="3" class="bag-buckle"/>
+      <rect x="36" y="86" width="48" height="30" rx="10" class="bag-pocket"/>
+      <path d="M44 93h32" class="bag-zip"/>`;
+    const sel=S.packPerson===p;
+    return h("button",{type:"button",class:`bag ${p}${sel?" sel":""}${S.packBump===p?" bump":""}`,"data-bag":p,"aria-pressed":String(sel),
+      "aria-label":`Sac de ${tName(i)} : ${done.length} affaires sur ${mine.length}. Afficher seulement ses affaires`,
+      onclick:()=>{ S.packPerson=sel?null:p; renderPack(); }},
+      s,
+      h("span",{class:"bag-name",text:tName(i)}),
+      h("span",{class:"bag-count num",text:mine.length?`${done.length}/${mine.length}`:"vide"}),
+      h("span",{class:"bag-pct",text:mine.length? (pct===1?"Prêt !":`${Math.round(pct*100)} %`) : ""}));
+  }
+
+  // A small label flies from the button into the right bag.
+  function flyToBag(fromEl, p, label){
+    const bag=document.querySelector(`.bag[data-bag="${p}"] svg`); if(!bag||!fromEl) return;
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const a=fromEl.getBoundingClientRect(), b=bag.getBoundingClientRect();
+    const tag=h("span",{class:"flytag "+p,text:label}); document.body.append(tag);
+    const x0=a.left+a.width/2, y0=a.top+a.height/2, x1=b.left+b.width/2, y1=b.top+b.height*.45;
+    tag.style.left=x0+"px"; tag.style.top=y0+"px";
+    const anim=tag.animate([
+      {transform:"translate(-50%,-50%) scale(1)",opacity:1},
+      {transform:`translate(calc(-50% + ${(x1-x0)*.5}px), calc(-50% + ${(y1-y0)*.5-60}px)) scale(.9)`,opacity:1,offset:.5},
+      {transform:`translate(calc(-50% + ${x1-x0}px), calc(-50% + ${y1-y0}px)) scale(.3)`,opacity:0}],
+      {duration:650,easing:"cubic-bezier(.3,.7,.4,1)"});
+    anim.onfinish=()=>tag.remove();
+  }
+
   function renderPack(){
     const items=[...S.packing].sort((a,b)=>PACK_CATS.indexOf(a.cat)-PACK_CATS.indexOf(b.cat)||(a.createdAt||0)-(b.createdAt||0));
-    // progress per person
-    const prog=$("packProg"); prog.replaceChildren(...[0,1].map(i=>{ const p="t"+i, mine=items.filter(it=>mustPack(it,p)), done=mine.filter(it=>it.packed&&it.packed[p]).length;
-      return h("div",{class:"stat"},h("span",{class:"label",text:tName(i)}),h("b",{class:"num",text:mine.length?`${done}/${mine.length}`:"—"}),h("div",{class:"bar"+(i?" mango":"")},h("i",{style:`width:${mine.length?done/mine.length*100:0}%`}))); }));
-    prog.append(h("div",{class:"pklegend",style:"grid-column:1/-1"},h("span",null,h("i",{style:"background:var(--jade)"}),`Case de ${tName(0)}`),h("span",null,h("i",{style:"background:var(--ink)"}),`Case de ${tName(1)}`)));
+    $("packProg").replaceChildren(backpack(0,items), backpack(1,items));
+    S.packBump=null;
     const fl=$("packFilter"); fl.replaceChildren();
     [["all","Tout"],["todo","À mettre dans le sac"],...PACK_CATS.map(c=>[c,c])].forEach(([v,l],i)=>fl.append(h("button",{class:"chip filter"+(i>1?" cat":""),style:i>1?packStyle(v):null,type:"button","aria-pressed":String(S.packFilter===v),text:l,onclick:()=>{ S.packFilter=v; renderPack(); }})));
-    const me=myIdx()!=null?"t"+myIdx():null;
     let shown=items;
-    if(S.packFilter==="todo") shown=items.filter(it=>["t0","t1"].some(p=>mustPack(it,p)&&!(it.packed&&it.packed[p])));
-    else if(S.packFilter!=="all") shown=items.filter(it=>it.cat===S.packFilter);
+    if(S.packPerson) shown=shown.filter(it=>mustPack(it,S.packPerson));
+    if(S.packFilter==="todo") shown=shown.filter(it=>["t0","t1"].some(p=>(!S.packPerson||S.packPerson===p)&&mustPack(it,p)&&!(it.packed&&it.packed[p])));
+    else if(S.packFilter!=="all") shown=shown.filter(it=>it.cat===S.packFilter);
     const list=$("packList"); list.replaceChildren();
-    shown.forEach(it=>{
-      const key="pk:"+it.id, confirming=S.confirm===key;
-      const box=p=>{ const on=!!(it.packed&&it.packed[p]); return h("button",{class:"check pk "+p,role:"checkbox","aria-checked":String(on),"aria-label":`${on?"Retirer":"Mettre"} « ${it.title} » dans le sac de ${tName(+p.slice(1))}`,title:tName(+p.slice(1)),type:"button",
-        onclick:()=>write(()=>db.doc("packing/"+it.id).update({packed:{[p]:!on}}))},svg(ICON.check)); };
-      const boxes= it.who==="each"? [box("t0"),box("t1")] : [box(it.who)];
-      list.append(h("li",{class:"goal pack"+(boxes.length===1&&it.packed&&it.packed[it.who]||(it.who==="each"&&it.packed&&it.packed.t0&&it.packed.t1)?" done":"")},
-        h("div",{class:"pkboxes"},boxes),
-        h("div",{style:"min-width:0"},h("div",{class:"t",text:it.title}),
-          h("div",{class:"sub"},h("span",{class:"chip cat",style:packStyle(it.cat),text:it.cat}),
-            h("span",{class:"chip "+(it.who==="t0"?"who0":it.who==="t1"?"who1":"whob"),text:it.who==="each"?"Chacun le sien":`${tName(+it.who.slice(1))} l'emporte pour les deux`}))),
-        h("div",{class:"tools"},h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("packing/"+it.id).delete()),renderPack)},svg(ICON.trash),confirming?"Sûr ?":null))));
+    if(S.packPerson) list.append(h("div",{class:"pkperson"},`Affaires de ${tName(+S.packPerson.slice(1))}`,h("button",{class:"linkbtn",type:"button",text:"Voir tout",onclick:()=>{ S.packPerson=null; renderPack(); }})));
+    PACK_CATS.forEach(cat=>{
+      const its=shown.filter(it=>it.cat===cat); if(!its.length) return;
+      const slots=its.flatMap(it=>(it.who==="each"?["t0","t1"]:[it.who]).filter(p=>!S.packPerson||p===S.packPerson).map(p=>!!(it.packed&&it.packed[p])));
+      const nd=slots.filter(Boolean).length;
+      const sec=h("section",{class:"pkcat",style:packStyle(cat)},
+        h("div",{class:"pkcat-head"},h("span",{class:"pkcat-ic"},packIcon(cat)),h("b",{text:cat}),h("span",{class:"num muted",text:`${nd}/${slots.length}`}),
+          h("span",{class:"pkcat-bar"},h("i",{style:`width:${slots.length?nd/slots.length*100:0}%`}))));
+      const ul=h("ul",{class:"pkitems"});
+      its.forEach(it=>{
+        const key="pk:"+it.id, confirming=S.confirm===key;
+        const who=(it.who==="each"?["t0","t1"]:[it.who]);
+        const allDone=who.every(p=>it.packed&&it.packed[p]);
+        ul.append(h("li",{class:"pkitem"+(allDone?" done":"")},
+          h("div",{class:"pkitem-txt"},h("span",{class:"t",text:it.title}),
+            h("span",{class:"muted",style:"font-size:.78rem",text:it.who==="each"?"Chacun le sien":`Une pour les deux · ${tName(+it.who.slice(1))} la porte`})),
+          h("div",{class:"pkwho"},who.map(p=>{ const on=!!(it.packed&&it.packed[p]), i=+p.slice(1);
+            return h("button",{type:"button",class:`pkbtn ${p}${on?" on":""}`,"aria-pressed":String(on),"aria-label":`${on?"Retirer":"Mettre"} « ${it.title} » dans le sac de ${tName(i)}`,title:`Sac de ${tName(i)}`,
+              onclick:e=>{ if(!on){ flyToBag(e.currentTarget,p,it.title); S.packBump=p; } write(()=>db.doc("packing/"+it.id).update({packed:{[p]:!on}}),on?null:null); }},
+              on? svg(ICON.check) : h("span",{text:initial(tName(i))})); })),
+          h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("packing/"+it.id).delete()),renderPack)},svg(ICON.trash),confirming?"Sûr ?":null)));
+      });
+      sec.append(ul); list.append(sec);
     });
-    if(!items.length) list.append(h("li",{class:"empty"},"La liste est vide. ",h("button",{class:"btn sm",type:"button",text:"Remplir avec une liste de base",onclick:fillPackTemplate})," adaptée à vos pays et à la saison."));
-    else if(!shown.length) list.append(h("li",{class:"empty",text:S.packFilter==="todo"?"Tout est dans les sacs. Bon voyage !":"Rien dans cette catégorie."}));
+    if(!items.length) list.append(h("div",{class:"empty"},"La liste est vide. ",h("button",{class:"btn sm",type:"button",text:"Remplir avec une liste de base",onclick:fillPackTemplate})," adaptée à vos pays et à la saison."));
+    else if(!shown.length) list.append(h("div",{class:"empty",text:S.packFilter==="todo"?"Tout est dans les sacs. Bon voyage !":"Rien ici pour l'instant."}));
     const ws=$("pWho"), keep=ws.value; ws.replaceChildren(h("option",{value:"each",text:"Chacun le sien"}),h("option",{value:"t0",text:`${tName(0)} pour les deux`}),h("option",{value:"t1",text:`${tName(1)} pour les deux`})); ws.value=keep||"each";
     const cs=$("pCat"); if(!cs.options.length) PACK_CATS.forEach(c=>cs.append(h("option",{value:c,text:c})));
   }
