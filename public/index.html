@@ -13,7 +13,7 @@
 <title>Cap Sud-Est</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap">
 <style>
 /* Layout: app shell — sticky top bar, five tabbed views (bottom tab bar on phones), the map as the one full-bleed object */
 :root{
@@ -22,7 +22,7 @@
   --mango:#0f0d14; --mango-ink:#ffffff; --mango-soft:#ebe9f0;
   --sea:#f0edf8; --land:#ffffff; --land-line:#d9d3e6; --chosen:#dccffb;
   --ok:#15803d; --warn:#b45309; --bad:#c2263b; --on-jade:#ffffff;
-  --chart:#6d3fe0; --hero:#0f0d14; --hero-ink:#ffffff; --hero-soft:#cfc6e6; --glow:#8b5cf6;
+  --chart:#6d3fe0; --paper:#fffdfa; --paper-ink:#1a1622; --hero:#0f0d14; --hero-ink:#ffffff; --hero-soft:#cfc6e6; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(15,13,20,.06),0 6px 20px rgba(60,30,120,.07);
   --c0:#6d3fe0;--c0-bg:#ede6fe;--c1:#1d4ed8;--c1-bg:#e0e9ff;--c2:#0f766e;--c2-bg:#d9f4ef;--c3:#b45309;--c3-bg:#fdecd3;--c4:#be185d;--c4-bg:#fde2ef;--c5:#374151;--c5-bg:#e7e8ec;
   --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
@@ -36,7 +36,7 @@
   --mango:#f4f2f8; --mango-ink:#0b0a0f; --mango-soft:#26232f;
   --sea:#100e16; --land:#1c1925; --land-line:#342f42; --chosen:#3b2d66;
   --ok:#4ade80; --warn:#f59e0b; --bad:#f87171; --on-jade:#0b0a0f;
-  --chart:#9d7cf5; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
+  --chart:#9d7cf5; --paper:#f7f3ea; --paper-ink:#1a1622; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);  --c0:#c4b5fd;--c0-bg:#2e2450;--c1:#93b4ff;--c1-bg:#1c2a52;--c2:#5eead4;--c2-bg:#123a35;--c3:#fcd34d;--c3-bg:#3d2c0c;--c4:#f9a8d4;--c4-bg:#4a1a33;--c5:#d1d5db;--c5-bg:#2b2d33; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0b0a0f; --surface:#15131c; --sunk:#1d1a26; --line:#2d2939;
@@ -44,7 +44,7 @@
   --mango:#f4f2f8; --mango-ink:#0b0a0f; --mango-soft:#26232f;
   --sea:#100e16; --land:#1c1925; --land-line:#342f42; --chosen:#3b2d66;
   --ok:#4ade80; --warn:#f59e0b; --bad:#f87171; --on-jade:#0b0a0f;
-  --chart:#9d7cf5; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
+  --chart:#9d7cf5; --paper:#f7f3ea; --paper-ink:#1a1622; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);  --c0:#c4b5fd;--c0-bg:#2e2450;--c1:#93b4ff;--c1-bg:#1c2a52;--c2:#5eead4;--c2-bg:#123a35;--c3:#fcd34d;--c3-bg:#3d2c0c;--c4:#f9a8d4;--c4-bg:#4a1a33;--c5:#d1d5db;--c5-bg:#2b2d33; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -123,7 +123,30 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* daily word */
 .motcard{background:var(--jade-soft);border-color:transparent;gap:8px}
 .motcard .label{color:var(--jade)}
-.mot{margin:0;font-family:var(--f-display);font-weight:600;font-size:clamp(1.15rem,4.2vw,1.45rem);line-height:1.35;text-wrap:pretty;color:var(--ink)}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:12px;padding:18px 20px 12px;box-shadow:0 1px 2px rgba(15,13,20,.08),0 8px 24px rgba(76,40,170,.12);
+  background-image:repeating-linear-gradient(to bottom,transparent 0 33px,rgba(109,63,224,.10) 33px 34px);background-position:0 12px}
+.paper.rise{animation:paperRise .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes paperRise{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.mot{margin:0;font-family:"Caveat","Segoe Print","Bradley Hand",cursive;font-weight:700;font-size:clamp(1.55rem,6vw,1.95rem);line-height:34px;text-wrap:pretty;color:var(--paper-ink)}
+.paper .sign{margin:4px 0 0;text-align:right;font-family:"Caveat","Segoe Print",cursive;font-size:1.35rem;color:#6d3fe0}
+/* envelope */
+.envelope{position:relative;display:block;width:min(240px,72%);aspect-ratio:3/2;margin:6px auto 0;border:0;padding:0;background:none;cursor:pointer;perspective:700px}
+.envelope:focus-visible{outline:2.5px solid var(--jade);outline-offset:6px;border-radius:10px}
+.envelope>span{position:absolute;left:0;right:0}
+.env-back{inset:0;background:#5a32c4;border-radius:10px;z-index:0}
+.env-letter{left:8%!important;right:8%!important;top:8%;bottom:8%;background:var(--paper);border-radius:6px;z-index:1;transition:transform .55s cubic-bezier(.2,.8,.2,1) .4s}
+.env-lines{position:absolute;left:14%;right:14%;top:26%;height:40%;background:repeating-linear-gradient(to bottom,rgba(109,63,224,.25) 0 2px,transparent 2px 12px)}
+.env-pocket{inset:0;background:#7c4dff;border-radius:10px;z-index:2;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.env-flap{top:0;height:58%;background:#6d3fe0;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;transition:transform .45s ease,z-index 0s linear .22s;border-radius:10px 10px 0 0;z-index:3}
+.env-seal{left:50%!important;right:auto!important;top:46%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#e8457a;color:#fff;display:grid;place-items:center;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:opacity .2s, transform .3s}
+.env-seal svg{width:17px;height:17px;fill:#fff;stroke:#fff}
+.envelope:hover .env-seal{transform:scale(1.08)}
+.envelope.opening .env-seal{opacity:0;transform:scale(.6)}
+.envelope.opening .env-flap{transform:rotateX(180deg);z-index:0}
+.envelope.opening .env-letter{transform:translateY(-55%)}
+.env-hint{margin:8px 0 0;text-align:center;font-size:.85rem;color:var(--jade);font-weight:600}
+.motcard.sealed{align-items:stretch}
+@media (prefers-reduced-motion:reduce){.paper.rise{animation:none}.env-flap,.env-letter,.env-seal{transition:none}}
 .motfoot{display:flex;align-items:center;gap:10px}
 .motfoot .sp{flex:1}
 .motcard .cmtform input{background:var(--surface)}
@@ -1179,6 +1202,36 @@ textarea{resize:vertical;min-height:70px}
     "Les rêves ont besoin de patience. Le tien est en bonne voie.",
     "Ce voyage sera à ton image : courageux et lumineux.",
     "Tu seras fière de toi le jour du départ. Commence à l'être aujourd'hui.",
+    "{m}, ton sourire est le genre de truc qui rend une journée meilleure. Pense à le sortir aujourd'hui.",
+    "Petit rappel : les gens qui croisent ta route aujourd'hui ont de la chance.",
+    "Tu as cette énergie qui illumine une pièce. Ne l'oublie pas, même les jours gris.",
+    "Ton rire, c'est clairement la meilleure chose de ce voyage. Et on n'est même pas encore partis.",
+    "Aujourd'hui, quelqu'un va sourire grâce à toi. Comme d'habitude.",
+    "Tu es magnifique, {m}. Ce n'est pas un compliment, c'est juste une information.",
+    "Rappel du jour : tu es quelqu'un de vraiment génial. Voilà, c'est tout.",
+    "Ton sourire va faire de l'ombre aux couchers de soleil thaïlandais. Désolé pour eux.",
+    "Les collègues ne le disent peut-être pas, mais ta bonne humeur fait du bien à tout le monde.",
+    "{m}, tu rends les journées des autres plus douces. Garde un peu de cette douceur pour toi aussi.",
+    "Info importante : tu as un sourire à faire fondre un glacier. À utiliser sans modération.",
+    "Ceux qui passent la journée avec toi ne savent pas la chance qu'ils ont.",
+    "Tu es belle, drôle et courageuse. Et en plus tu prépares le meilleur voyage du monde.",
+    "Aujourd'hui, sois aussi gentille avec toi que tu l'es avec les autres.",
+    "Ton sourire, c'est le meilleur filtre photo. Les photos de voyage vont être incroyables.",
+    "Si la journée est grise, rappelle-toi que tu es un rayon de soleil pour plein de gens.",
+    "Tu fais partie de ces personnes qui rendent le monde un peu plus joli. Sérieusement.",
+    "{m}, tu es magnifique aujourd'hui. Et hier. Et demain aussi, probablement.",
+    "Ton énergie est contagieuse : les gens autour de toi l'attrapent sans s'en rendre compte.",
+    "Petit secret : quand tu souris, tout le monde autour sourit aussi. Essaie, tu verras.",
+    "Il y a des gens qui embellissent la vie des autres sans faire exprès. Tu en fais partie.",
+    "On dit que la Thaïlande est le pays du sourire. Elle ne t'a pas encore rencontrée.",
+    "Ta gentillesse est rare. Ne laisse personne te faire croire le contraire.",
+    "Tu as le don de transformer une journée banale en bon moment. Garde-le précieusement.",
+    "Bonne journée à la personne au plus beau sourire de ce dashboard.",
+    "{m}, tu brilles. Même fatiguée. Surtout fatiguée, en fait.",
+    "Quelqu'un pense à toi aujourd'hui et se dit que tu es top. Je ne dirai pas qui. (C'est {w}.)",
+    "Les marchés de nuit de Bangkok sont lumineux, mais ton sourire reste au-dessus.",
+    "Ton rire est la bande-son officielle de ce voyage.",
+    "Tu mérites tous les compliments du monde aujourd'hui. Commence par celui-là : tu es géniale.",
   ];
   // Special days take priority over the rotation.
   function milestoneMot(j, jt){
@@ -1208,15 +1261,39 @@ textarea{resize:vertical;min-height:70px}
     }
     return tpl.replace(/\{m\}/g,motName()).replace(/\{w\}/g,tName(0)).replace(/\{j\}/g,String(j)).replace(/\{jt\}/g,String(jt)).replace(/\{e\}/g,money(savedOf(1)));
   }
+  // The word arrives in a sealed envelope; opening it once a day plays the animation, then it stays open on this device.
+  const motOpenedToday = () => { try{ return localStorage.getItem("capse-mot-open")===localISO(); }catch(e){ return !!S.motOpenSession; } };
+  function openEnvelope(btn){
+    if(S.motAnimating) return;
+    try{ localStorage.setItem("capse-mot-open",localISO()); }catch(e){}
+    S.motOpenSession=true;
+    const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduce){ renderMot(); return; }
+    S.motAnimating=true; btn.classList.add("opening");
+    setTimeout(()=>{ S.motAnimating=false; S.motJustOpened=true; renderMot(); },1250);
+  }
   function renderMot(){
+    if(S.motAnimating) return;
     const box=$("motCard"), today=localISO(), note=S.notes.find(n=>n.id===today)||null, mine=myIdx();
     const custom=note&&note.text? note : null;
     const authorIdx=custom? (custom.owner==="t1"?1:0) : null;
-    box.replaceChildren(...[
-      h("div",{class:"label",text:`Le mot du jour pour ${motName()}`}),
+    const from = custom? `Un mot de ${tName(authorIdx)} pour ${motName()}` : `Le mot du jour pour ${motName()}`;
+    box.classList.toggle("sealed",!motOpenedToday());
+    if(!motOpenedToday()){
+      const env=h("button",{class:"envelope",type:"button","aria-label":`Ouvrir ${from.toLowerCase()}`,onclick:e=>openEnvelope(e.currentTarget)},
+        h("span",{class:"env-back"}), h("span",{class:"env-letter"},h("span",{class:"env-lines"})), h("span",{class:"env-pocket"}), h("span",{class:"env-flap"}),
+        h("span",{class:"env-seal"},svg(ICON.heart)));
+      box.replaceChildren(h("div",{class:"label",text:from}), env, h("p",{class:"env-hint",text:"Touche l'enveloppe pour l'ouvrir"}));
+      return;
+    }
+    const paper=h("div",{class:"paper"+(S.motJustOpened?" rise":"")},
       h("p",{class:"mot",text:custom? custom.text : motDuJour()}),
+      h("p",{class:"sign",text:custom? "— "+tName(authorIdx) : "♡"}));
+    S.motJustOpened=false;
+    box.replaceChildren(...[
+      h("div",{class:"label",text:from}),
+      paper,
       h("div",{class:"motfoot"},
-        custom? h("span",{class:"muted",text:"— "+tName(authorIdx)}) : h("span"),
         h("span",{class:"sp"}),
         h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(!!(note&&note.liked)),"aria-label":"J'aime ce mot",title:note&&note.liked?`${tName(1)} a aimé`:"J'aime",
           onclick:()=>{ const v=!(note&&note.liked); write(()=>note? db.doc("notes/"+today).update({liked:v}) : db.doc("notes/"+today).set({liked:v,createdAt:Date.now()}), v&&mine===1?`Merci ${motName()} ❤️`:null); }},svg(ICON.heart)),
