@@ -1261,12 +1261,17 @@ textarea{resize:vertical;min-height:70px}
     }
     return tpl.replace(/\{m\}/g,motName()).replace(/\{w\}/g,tName(0)).replace(/\{j\}/g,String(j)).replace(/\{jt\}/g,String(jt)).replace(/\{e\}/g,money(savedOf(1)));
   }
-  // The word arrives in a sealed envelope; opening it once a day plays the animation, then it stays open on this device.
-  const motOpenedToday = () => { try{ return localStorage.getItem("capse-mot-open")===localISO(); }catch(e){ return !!S.motOpenSession; } };
+  // The word arrives in a sealed envelope. It seals itself again each time the app is opened,
+  // or when she comes back after 10 minutes away, so the animation plays on every visit.
+  const motOpenedToday = () => S.motOpenDay===localISO();
+  let hiddenAt=0;
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden") hiddenAt=Date.now();
+    else if(hiddenAt && Date.now()-hiddenAt>10*60*1000 && S.motOpenDay){ S.motOpenDay=null; renderMot(); }
+  });
   function openEnvelope(btn){
     if(S.motAnimating) return;
-    try{ localStorage.setItem("capse-mot-open",localISO()); }catch(e){}
-    S.motOpenSession=true;
+    S.motOpenDay=localISO();
     const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduce){ renderMot(); return; }
     S.motAnimating=true; btn.classList.add("opening");
@@ -1294,6 +1299,7 @@ textarea{resize:vertical;min-height:70px}
       h("div",{class:"label",text:from}),
       paper,
       h("div",{class:"motfoot"},
+        h("button",{class:"linkbtn",type:"button",text:"Refermer",title:"Refermer l'enveloppe pour rejouer l'animation",onclick:()=>{ S.motOpenDay=null; S.motEdit=false; renderMot(); }}),
         h("span",{class:"sp"}),
         h("button",{class:"iconbtn heart",type:"button","aria-pressed":String(!!(note&&note.liked)),"aria-label":"J'aime ce mot",title:note&&note.liked?`${tName(1)} a aimé`:"J'aime",
           onclick:()=>{ const v=!(note&&note.liked); write(()=>note? db.doc("notes/"+today).update({liked:v}) : db.doc("notes/"+today).set({liked:v,createdAt:Date.now()}), v&&mine===1?`Merci ${motName()} ❤️`:null); }},svg(ICON.heart)),
