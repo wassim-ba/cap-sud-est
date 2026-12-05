@@ -112,8 +112,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .big{font-family:var(--f-display);font-weight:800;font-size:clamp(3.4rem,11vw,5.6rem);line-height:.9;letter-spacing:-.03em}
 .hero .sub{font-size:1rem;color:var(--hero-soft)}
 .hero .linkbtn{color:#c4b5fd}
-.sun{position:absolute;right:-34px;top:-54px;width:130px;height:130px;border-radius:50%;background:var(--glow);opacity:.95;box-shadow:0 0 60px 10px rgba(139,92,246,.45)}
-.waves{position:absolute;right:0;bottom:0;width:100%;height:56px;opacity:.18}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero{background:radial-gradient(120% 90% at 85% 0%,#2a1a5e 0%,#14102a 45%,var(--hero) 100%)}
+.skycap{font-size:.78rem;color:var(--hero-soft);display:flex;align-items:center;gap:6px}
+.skycap b{color:#e9e1ff;font-weight:600}
 .phase{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
 .track{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
 .track i{display:block;height:100%;background:var(--glow);border-radius:99px}
@@ -144,9 +146,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .envelope.opening .env-seal{opacity:0;transform:scale(.6)}
 .envelope.opening .env-flap{transform:rotateX(180deg);z-index:0}
 .envelope.opening .env-letter{transform:translateY(-55%)}
+.envelope .spark{left:50%!important;right:auto!important;top:46%;width:0;height:0;z-index:5;color:#fde68a;font-size:14px;line-height:0;opacity:0;pointer-events:none}
+.envelope.opening .spark{animation:sparkOut .9s ease-out forwards}
+@keyframes sparkOut{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-90px) scale(1.1)}}
+.paper .sign{letter-spacing:.1em}
 .env-hint{margin:8px 0 0;text-align:center;font-size:.85rem;color:var(--jade);font-weight:600}
 .motcard.sealed{align-items:stretch}
-@media (prefers-reduced-motion:reduce){.paper.rise{animation:none}.env-flap,.env-letter,.env-seal{transition:none}}
+@media (prefers-reduced-motion:reduce){.envelope.opening .spark{animation:none}.paper.rise{animation:none}.env-flap,.env-letter,.env-seal{transition:none}}
 .motfoot{display:flex;align-items:center;gap:10px}
 .motfoot .sp{flex:1}
 .motcard .cmtform input{background:var(--surface)}
@@ -448,8 +454,7 @@ textarea{resize:vertical;min-height:70px}
   <section class="view" id="v-apercu">
     <div class="grid">
       <div class="card hero c12">
-        <div class="sun" aria-hidden="true"></div>
-        <svg class="waves" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V56 H0Z" fill="#fff"/></svg>
+        <canvas class="sky" id="sky" aria-hidden="true"></canvas>
         <div class="hero-row">
           <div>
             <div class="label" id="bigLabel">Départ dans</div>
@@ -465,6 +470,7 @@ textarea{resize:vertical;min-height:70px}
           <div class="label">Phase taf &amp; épargne</div>
           <div class="track"><i id="phaseBar" style="width:0%"></i></div>
           <div class="phase-legend"><span id="phaseStart">—</span><span id="phasePct">—</span><span>départ</span></div>
+          <div class="skycap" id="skyCap"></div>
         </div>
         <div class="season" id="season" hidden></div>
       </div>
@@ -944,6 +950,8 @@ textarea{resize:vertical;min-height:70px}
         const tot=between(t.workStart,t.departure), done=-dayDiff(t.workStart);
         const pct=Math.max(0,Math.min(100, tot>0? done/tot*100 : 0));
         const dayN=Math.min(tot,Math.max(1,done+1));
+        SKY.progress=pct/100; SKY.redraw&&SKY.redraw();
+        $("skyCap").replaceChildren(h("span",{text:"✦"}),h("span",null,"Orion se dessine au fil du taf, ",h("b",{text:"complète le jour du départ"})));
         $("phaseBar").style.width=Math.max(pct,1.5)+"%"; $("phasePct").textContent=`Jour ${dayN} sur ${tot} · ${pct<10?pct.toFixed(1).replace(".",","):Math.round(pct)} %`; $("phaseStart").textContent=fmtDate(t.workStart);
       } else { $("phaseBar").style.width="0%"; $("phasePct").textContent="Début à fixer dans Réglages"; $("phaseStart").textContent="—"; }
     } else { $("daysLeft").textContent="—"; $("depDate").textContent="Date de départ à fixer"; $("daysWord").textContent=""; }
@@ -1096,6 +1104,47 @@ textarea{resize:vertical;min-height:70px}
       write(()=>db.doc("savings/t"+i).set({...cur,target:v,updatedAt:Date.now()}),`Objectif de ${tName(i)} : ${money(v)}`); });
   });
 
+  // ---------- night sky in the countdown ----------
+  // Twinkling stars, and Orion drawn little by little: its lines follow the work progress (complete on departure day).
+  const ORION = {
+    stars: { meissa:[.46,.06], betelgeuse:[.18,.22], bellatrix:[.70,.27], alnitak:[.36,.54], alnilam:[.46,.51], mintaka:[.56,.48], saiph:[.30,.92], rigel:[.78,.86] },
+    lines: [["meissa","betelgeuse"],["meissa","bellatrix"],["betelgeuse","bellatrix"],["betelgeuse","alnitak"],["bellatrix","mintaka"],["alnitak","alnilam"],["alnilam","mintaka"],["alnitak","saiph"],["mintaka","rigel"]],
+  };
+  const SKY = { progress:0, stars:null, raf:0, w:0, h:0 };
+  function seeded(n){ let x=Math.sin(n*9301+49297)*233280; return x-Math.floor(x); }
+  function initSky(){
+    const cv=$("sky"); if(!cv||!cv.getContext) return;
+    const ctx=cv.getContext("2d");
+    const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const size=()=>{ const r=cv.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1); SKY.w=r.width; SKY.h=r.height; cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+      const n=Math.round(r.width*r.height/1800); SKY.stars=Array.from({length:n},(_,i)=>({x:seeded(i)*r.width,y:seeded(i+500)*r.height,r:.4+seeded(i+900)*1.1,ph:seeded(i+1300)*6.28,sp:.6+seeded(i+1700)*1.6})); };
+    const draw=t=>{
+      const {w,h}=SKY; ctx.clearRect(0,0,w,h);
+      for(const s of SKY.stars){ const a=reduce?.6:.35+.45*(.5+.5*Math.sin(t/1000*s.sp+s.ph)); ctx.globalAlpha=a; ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,6.283); ctx.fill(); }
+      // Orion in the upper right, sized to the card
+      const bw=Math.min(w*.34,135), bh=bw*1.25, ox=w-bw-Math.max(14,w*.05), oy=14;
+      const P=k=>[ox+ORION.stars[k][0]*bw, oy+ORION.stars[k][1]*bh];
+      const segs=ORION.lines.map(([a,b])=>[P(a),P(b)]);
+      const lens=segs.map(([p,q])=>Math.hypot(q[0]-p[0],q[1]-p[1])), total=lens.reduce((x,y)=>x+y,0);
+      let left=total*Math.max(0,Math.min(1,SKY.progress));
+      ctx.globalAlpha=1; ctx.lineWidth=1.4; ctx.strokeStyle="rgba(196,181,253,.85)"; ctx.shadowColor="rgba(139,92,246,.9)"; ctx.shadowBlur=6;
+      segs.forEach(([p,q],i)=>{ if(left<=0) return; const f=Math.min(1,left/lens[i]); left-=lens[i];
+        ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f); ctx.stroke(); });
+      ctx.shadowBlur=10;
+      Object.keys(ORION.stars).forEach((k,i)=>{ const [x,y]=P(k), big=k==="betelgeuse"||k==="rigel";
+        const tw=reduce?1:.8+.2*Math.sin(t/700+i); ctx.globalAlpha=tw; ctx.shadowColor=k==="betelgeuse"?"rgba(255,170,120,.9)":"rgba(196,181,253,.9)";
+        ctx.fillStyle=k==="betelgeuse"?"#ffd9c2":"#f3eeff"; ctx.beginPath(); ctx.arc(x,y,big?2.6:1.9,0,6.283); ctx.fill(); });
+      ctx.shadowBlur=0; ctx.globalAlpha=1;
+    };
+    const loop=t=>{ draw(t); SKY.raf= reduce? 0 : requestAnimationFrame(loop); };
+    size(); cancelAnimationFrame(SKY.raf); SKY.raf=requestAnimationFrame(loop);
+    // follow the card's real size (it grows when the trip data arrives), so stars never get stretched
+    let rt; const onResize=()=>{ clearTimeout(rt); rt=setTimeout(()=>{ size(); if(reduce) draw(0); },60); };
+    if(window.ResizeObserver) new ResizeObserver(onResize).observe(cv); else addEventListener("resize",onResize);
+    document.addEventListener("visibilitychange",()=>{ if(document.hidden) cancelAnimationFrame(SKY.raf); else if(!reduce) SKY.raf=requestAnimationFrame(loop); });
+    SKY.redraw=()=>{ if(reduce) draw(0); };
+  }
+
   // ---------- daily word for Mélina ----------
   // Same message for both of you on a given day; {m} her name, {w} the other's, {j} days left, {jt} day of work, {e} her savings.
   const MOTS = [
@@ -1232,6 +1281,21 @@ textarea{resize:vertical;min-height:70px}
     "Les marchés de nuit de Bangkok sont lumineux, mais ton sourire reste au-dessus.",
     "Ton rire est la bande-son officielle de ce voyage.",
     "Tu mérites tous les compliments du monde aujourd'hui. Commence par celui-là : tu es géniale.",
+    "Ce soir, lève les yeux : les mêmes étoiles t'attendent au-dessus de la Thaïlande.",
+    "Petite info d'astronome : la Croix du Sud est visible depuis la Thaïlande. On ira la chercher ensemble.",
+    "Orion se dessine un peu plus chaque jour sur le compte à rebours. Comme ton voyage.",
+    "{m}, tu as des étoiles dans les yeux quand tu parles du voyage. C'est beau à voir.",
+    "Les étoiles mettent des années à nous envoyer leur lumière. Toi, tu n'as plus que {j} jours à attendre.",
+    "Sur une plage sans lumière, la Voie lactée se voit à l'œil nu. Rendez-vous là-bas.",
+    "Même les journées sans soleil finissent par une nuit pleine d'étoiles.",
+    "Toutes les étoiles ne brillent pas pareil. Toi, tu brilles à ta façon, et c'est la plus jolie.",
+    "Fais un vœu ce soir. Il y a de bonnes chances qu'il soit déjà en route.",
+    "Une constellation, ce sont juste des points reliés entre eux. Tes journées de taf aussi : reliées, elles forment un voyage.",
+    "Ce soir, cherche les trois étoiles alignées d'Orion. En Thaïlande, on la verra presque au-dessus de nos têtes.",
+    "Tu es le genre de personne qu'on repère tout de suite, comme l'étoile du Berger.",
+    "Mi-décembre, ce sont les Géminides, les plus belles étoiles filantes de l'année. Pense à lever les yeux.",
+    "Il paraît que les étoiles brillent plus fort au-dessus des îles. On vérifiera ensemble.",
+    "{m}, même les jours où tu te sens éteinte, tu restes une étoile pour plein de gens.",
   ];
   // Special days take priority over the rotation.
   function milestoneMot(j, jt){
@@ -1255,7 +1319,8 @@ textarea{resize:vertical;min-height:70px}
     let tpl=(j!=null&&jt!=null&&milestoneMot(j,jt)) || null;
     if(!tpl){
       // a stride coprime with the list length visits every message before repeating, in a mixed order
-      let i=((dayNum*37)%MOTS.length+MOTS.length)%MOTS.length, tries=0;
+      const gcd=(a,b)=>b?gcd(b,a%b):a, stride=[37,41,43,47,53,59].find(k=>gcd(k,MOTS.length)===1);
+      let i=((dayNum*stride)%MOTS.length+MOTS.length)%MOTS.length, tries=0;
       while(tries<MOTS.length){ const m=MOTS[i]; if((!m.includes("{j}")||j!=null)&&(!m.includes("{jt}")||jt)&&(!m.includes("{e}")||savedOf(1)>0)) break; i=(i+1)%MOTS.length; tries++; }
       tpl=MOTS[i];
     }
@@ -1263,6 +1328,7 @@ textarea{resize:vertical;min-height:70px}
   }
   // The word arrives in a sealed envelope. It seals itself again each time the app is opened,
   // or when she comes back after 10 minutes away, so the animation plays on every visit.
+  ICON.star='<path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>';
   const motOpenedToday = () => S.motOpenDay===localISO();
   let hiddenAt=0;
   document.addEventListener("visibilitychange",()=>{
@@ -1287,13 +1353,14 @@ textarea{resize:vertical;min-height:70px}
     if(!motOpenedToday()){
       const env=h("button",{class:"envelope",type:"button","aria-label":`Ouvrir ${from.toLowerCase()}`,onclick:e=>openEnvelope(e.currentTarget)},
         h("span",{class:"env-back"}), h("span",{class:"env-letter"},h("span",{class:"env-lines"})), h("span",{class:"env-pocket"}), h("span",{class:"env-flap"}),
-        h("span",{class:"env-seal"},svg(ICON.heart)));
+        h("span",{class:"env-seal"},svg(ICON.star)),
+        ...Array.from({length:8},(_,i)=>h("span",{class:"spark",style:`--a:${i*45}deg`,text:"✦"})));
       box.replaceChildren(h("div",{class:"label",text:from}), env, h("p",{class:"env-hint",text:"Touche l'enveloppe pour l'ouvrir"}));
       return;
     }
     const paper=h("div",{class:"paper"+(S.motJustOpened?" rise":"")},
       h("p",{class:"mot",text:custom? custom.text : motDuJour()}),
-      h("p",{class:"sign",text:custom? "— "+tName(authorIdx) : "♡"}));
+      h("p",{class:"sign",text:custom? "— "+tName(authorIdx) : "✦ ✧ ✦"}));
     S.motJustOpened=false;
     box.replaceChildren(...[
       h("div",{class:"label",text:from}),
@@ -2120,7 +2187,7 @@ textarea{resize:vertical;min-height:70px}
 
   // ---------- boot ----------
   fillCountrySelect($("sCountry"), T().countries[0]); setStatus("prevu"); coordText();
-  route(); renderAll();
+  route(); renderAll(); requestAnimationFrame(initSky);
   (async()=>{
     db=window.CapDB||null;
     if(!db){ notice("Le script de données n'a pas pu se charger. Recharge la page."); return; }
