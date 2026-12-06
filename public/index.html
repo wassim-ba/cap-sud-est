@@ -424,12 +424,26 @@ textarea{resize:vertical;min-height:70px}
 .pkcat-bar{grid-column:1/-1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--cf) 18%,transparent);overflow:hidden}
 .pkcat-bar i{display:block;height:100%;background:var(--cf);border-radius:99px;transition:width .4s}
 .pkitems{list-style:none;margin:0;padding:0}
-.pkitem{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.pkitem{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
 .pkitem:first-child{border-top:0}
 .pkitem-txt{display:flex;flex-direction:column;min-width:0}
 .pkitem .t{font-weight:500;overflow-wrap:anywhere}
 .pkitem.done .t{text-decoration:line-through;color:var(--muted)}
 .pkwho{display:flex;gap:6px}
+.pktools{display:flex;align-items:center}
+.iconbtn.cart.on{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.pkitem.tobuy{background:color-mix(in srgb,var(--warn) 6%,transparent)}
+.buytag{color:var(--warn);font-weight:600}
+.boughttag{color:var(--ok);font-weight:600}
+.buyrow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.buyrow .sp{flex:1}
+.shop{display:inline-flex;align-items:center;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.8rem;font-weight:600;text-decoration:none}
+.shop:hover{border-color:var(--jade);color:var(--jade)}
+.shop::after{content:"↗";margin-left:5px;font-size:.75rem;opacity:.6}
+.pricein{display:inline-flex;align-items:center;gap:3px;font-size:.85rem;color:var(--muted)}
+.pricein input{width:70px;padding:5px 8px}
+.buytotal{display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:12px;padding:10px 14px;font-weight:600}
+.buytotal b{font-family:var(--f-display);font-size:1.15rem}
 .pkbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;cursor:pointer;background:transparent;transition:transform .12s,background .15s}
 .pkbtn:active{transform:scale(.9)}
 .pkbtn svg{width:16px;height:16px}
@@ -2267,6 +2281,7 @@ textarea{resize:vertical;min-height:70px}
     "Tech":'<path d="M9 2v5M15 2v5M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v6"/>',
     "Divers":'<path d="M12 3l2.2 5.3 5.8.4-4.4 3.8 1.4 5.7L12 15.2 7 18.2l1.4-5.7L4 8.7l5.8-.4z"/>',
   };
+  ICON.cart='<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6"/>';
   const packIcon = c => svg(PACK_ICONS[c]||PACK_ICONS.Divers);
 
   // One illustrated backpack per person, filled with coloured layers (one per category) as items get packed.
@@ -2315,17 +2330,41 @@ textarea{resize:vertical;min-height:70px}
     anim.onfinish=()=>tag.remove();
   }
 
+  // Where to buy: search links that open the item's search on each site (no account, no tracking).
+  const SHOPS = {
+    decathlon:{n:"Decathlon", u:q=>"https://www.google.com/search?q="+encodeURIComponent("site:decathlon.fr "+q)},
+    amazon:{n:"Amazon", u:q=>"https://www.amazon.fr/s?k="+encodeURIComponent(q)},
+    fnac:{n:"Fnac", u:q=>"https://www.google.com/search?q="+encodeURIComponent("site:fnac.com "+q)},
+    vinted:{n:"Vinted (occasion)", u:q=>"https://www.vinted.fr/catalog?search_text="+encodeURIComponent(q)},
+    leboncoin:{n:"Leboncoin (occasion)", u:q=>"https://www.leboncoin.fr/recherche?text="+encodeURIComponent(q)},
+  };
+  const SHOPS_BY_CAT = { "Vêtements":["decathlon","vinted","amazon"], "Tech":["fnac","amazon","leboncoin"], "Santé":["decathlon","amazon"], "Toilette":["decathlon","amazon"], "Divers":["decathlon","amazon","leboncoin"], "Papiers":[] };
+  const shopQuery = t => String(t).replace(/\(.*?\)/g,"").split(/[,+]| et /)[0].trim();
+  function buyRow(it){
+    const key="price:"+it.id, shops=SHOPS_BY_CAT[it.cat]||["amazon"], q=shopQuery(it.title);
+    if(S.drafts[key]===undefined) S.drafts[key]=it.price? String(it.price) : "";
+    return h("div",{class:"buyrow"},
+      it.cat==="Santé"? h("span",{class:"chip",text:"Aussi en pharmacie"}) : null,
+      shops.map(k=>h("a",{class:"shop",href:SHOPS[k].u(q),target:"_blank",rel:"noopener noreferrer",text:SHOPS[k].n})),
+      h("span",{class:"sp"}),
+      h("label",{class:"pricein"},"~",h("input",{type:"number",min:"0",step:"1",inputmode:"numeric","aria-label":"Prix estimé en euros","data-draft":key,value:S.drafts[key],placeholder:"prix",
+        oninput:e=>{ S.drafts[key]=e.target.value; }, onchange:e=>write(()=>db.doc("packing/"+it.id).update({price:Math.max(0,+e.target.value||0)||null}))}),"€"),
+      h("button",{class:"btn sm",type:"button",text:"Acheté ✓",onclick:()=>write(()=>db.doc("packing/"+it.id).update({buy:"done"}),`« ${it.title} » acheté`)}));
+  }
   function renderPack(){
     const items=[...S.packing].sort((a,b)=>PACK_CATS.indexOf(a.cat)-PACK_CATS.indexOf(b.cat)||(a.createdAt||0)-(b.createdAt||0));
     $("packProg").replaceChildren(backpack(0,items), backpack(1,items));
     S.packBump=null;
     const fl=$("packFilter"); fl.replaceChildren();
-    [["all","Tout"],["todo","À mettre dans le sac"],...PACK_CATS.map(c=>[c,c])].forEach(([v,l],i)=>fl.append(h("button",{class:"chip filter"+(i>1?" cat":""),style:i>1?packStyle(v):null,type:"button","aria-pressed":String(S.packFilter===v),text:l,onclick:()=>{ S.packFilter=v; renderPack(); }})));
+    const toBuy=items.filter(it=>it.buy==="todo"), buyTotal=toBuy.reduce((a,it)=>a+(+it.price||0),0);
+    [["all","Tout"],["todo","À mettre dans le sac"],["buy",`🛒 À acheter${toBuy.length?" ("+toBuy.length+")":""}`],...PACK_CATS.map(c=>[c,c])].forEach(([v,l],i)=>fl.append(h("button",{class:"chip filter"+(i>2?" cat":""),style:i>2?packStyle(v):null,type:"button","aria-pressed":String(S.packFilter===v),text:l,onclick:()=>{ S.packFilter=v; renderPack(); }})));
     let shown=items;
     if(S.packPerson) shown=shown.filter(it=>mustPack(it,S.packPerson));
     if(S.packFilter==="todo") shown=shown.filter(it=>["t0","t1"].some(p=>(!S.packPerson||S.packPerson===p)&&mustPack(it,p)&&!(it.packed&&it.packed[p])));
+    else if(S.packFilter==="buy") shown=shown.filter(it=>it.buy==="todo");
     else if(S.packFilter!=="all") shown=shown.filter(it=>it.cat===S.packFilter);
     const list=$("packList"); list.replaceChildren();
+    if(S.packFilter==="buy" && toBuy.length) list.append(h("div",{class:"buytotal"},h("span",null,`${toBuy.length} affaire${toBuy.length>1?"s":""} à acheter`),h("b",{text:buyTotal?`~ ${money(buyTotal)}`:"prix à estimer"})));
     if(S.packPerson) list.append(h("div",{class:"pkperson"},`Affaires de ${tName(+S.packPerson.slice(1))}`,h("button",{class:"linkbtn",type:"button",text:"Voir tout",onclick:()=>{ S.packPerson=null; renderPack(); }})));
     PACK_CATS.forEach(cat=>{
       const its=shown.filter(it=>it.cat===cat); if(!its.length) return;
@@ -2339,14 +2378,20 @@ textarea{resize:vertical;min-height:70px}
         const key="pk:"+it.id, confirming=S.confirm===key;
         const who=(it.who==="each"?["t0","t1"]:[it.who]);
         const allDone=who.every(p=>it.packed&&it.packed[p]);
-        ul.append(h("li",{class:"pkitem"+(allDone?" done":"")},
+        const li=h("li",{class:"pkitem"+(allDone?" done":"")+(it.buy==="todo"?" tobuy":"")},
           h("div",{class:"pkitem-txt"},h("span",{class:"t",text:it.title}),
-            h("span",{class:"muted",style:"font-size:.78rem",text:it.who==="each"?"Chacun le sien":`Une pour les deux · ${tName(+it.who.slice(1))} la porte`})),
+            h("span",{class:"muted",style:"font-size:.78rem"},it.who==="each"?"Chacun le sien":`Une pour les deux · ${tName(+it.who.slice(1))} la porte`,
+              it.buy==="todo"? h("span",{class:"buytag",text:" · à acheter"+(it.price?` ~${it.price} €`:"")}) : it.buy==="done"? h("span",{class:"boughttag",text:" · acheté"}) : null)),
           h("div",{class:"pkwho"},who.map(p=>{ const on=!!(it.packed&&it.packed[p]), i=+p.slice(1);
             return h("button",{type:"button",class:`pkbtn ${p}${on?" on":""}`,"aria-pressed":String(on),"aria-label":`${on?"Retirer":"Mettre"} « ${it.title} » dans le sac de ${tName(i)}`,title:`Sac de ${tName(i)}`,
               onclick:e=>{ if(!on){ flyToBag(e.currentTarget,p,it.title); S.packBump=p; } write(()=>db.doc("packing/"+it.id).update({packed:{[p]:!on}}),on?null:null); }},
               on? svg(ICON.check) : h("span",{text:initial(tName(i))})); })),
-          h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("packing/"+it.id).delete()),renderPack)},svg(ICON.trash),confirming?"Sûr ?":null)));
+          h("div",{class:"pktools"},
+            it.cat!=="Papiers"? h("button",{class:"iconbtn cart"+(it.buy==="todo"?" on":""),type:"button","aria-pressed":String(it.buy==="todo"),"aria-label":it.buy==="todo"?"Ne plus acheter":"À acheter",title:it.buy==="todo"?"Retirer des achats":"À acheter",
+              onclick:()=>write(()=>db.doc("packing/"+it.id).update({buy:it.buy==="todo"?null:"todo"}),it.buy==="todo"?null:"Ajouté aux achats")},svg(ICON.cart)) : null,
+            h("button",{class:"iconbtn"+(confirming?" danger":""),type:"button","aria-label":"Supprimer",onclick:()=>armDelete(key,()=>write(()=>db.doc("packing/"+it.id).delete()),renderPack)},svg(ICON.trash),confirming?"Sûr ?":null)));
+        if(it.buy==="todo") li.append(buyRow(it));
+        ul.append(li);
       });
       sec.append(ul); list.append(sec);
     });
