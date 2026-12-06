@@ -20,7 +20,7 @@
   --bg:#f7f6fb; --surface:#ffffff; --sunk:#efedf5; --line:#e2ddec;
   --ink:#0f0d14; --muted:#5f5a6e; --jade:#6d3fe0; --jade-soft:#ede6fe;
   --mango:#0f0d14; --mango-ink:#ffffff; --mango-soft:#ebe9f0;
-  --sea:#f0edf8; --land:#ffffff; --land-line:#d9d3e6; --chosen:#dccffb;
+  --sea:#f3f1fb; --sea2:#e3def5; --grat:rgba(109,63,224,.10); --landshadow:rgba(76,40,170,.18); --land:#ffffff; --land-line:#d9d3e6; --chosen:#e4d9fd;
   --ok:#15803d; --warn:#b45309; --bad:#c2263b; --on-jade:#ffffff;
   --chart:#6d3fe0; --paper:#fffdfa; --paper-ink:#1a1622; --hero:#0f0d14; --hero-ink:#ffffff; --hero-soft:#cfc6e6; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(15,13,20,.06),0 6px 20px rgba(60,30,120,.07);
@@ -34,7 +34,7 @@
   --bg:#0b0a0f; --surface:#15131c; --sunk:#1d1a26; --line:#2d2939;
   --ink:#f4f2f8; --muted:#a39db4; --jade:#a78bfa; --jade-soft:#2a2143;
   --mango:#f4f2f8; --mango-ink:#0b0a0f; --mango-soft:#26232f;
-  --sea:#100e16; --land:#1c1925; --land-line:#342f42; --chosen:#3b2d66;
+  --sea:#13112a; --sea2:#08070f; --grat:rgba(167,139,250,.10); --landshadow:rgba(0,0,0,.55); --land:#211d2e; --land-line:#3a3450; --chosen:#3b2d6b;
   --ok:#4ade80; --warn:#f59e0b; --bad:#f87171; --on-jade:#0b0a0f;
   --chart:#9d7cf5; --paper:#f7f3ea; --paper-ink:#1a1622; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);  --c0:#c4b5fd;--c0-bg:#2e2450;--c1:#93b4ff;--c1-bg:#1c2a52;--c2:#5eead4;--c2-bg:#123a35;--c3:#fcd34d;--c3-bg:#3d2c0c;--c4:#f9a8d4;--c4-bg:#4a1a33;--c5:#d1d5db;--c5-bg:#2b2d33; color-scheme:dark}}
@@ -42,7 +42,7 @@
   --bg:#0b0a0f; --surface:#15131c; --sunk:#1d1a26; --line:#2d2939;
   --ink:#f4f2f8; --muted:#a39db4; --jade:#a78bfa; --jade-soft:#2a2143;
   --mango:#f4f2f8; --mango-ink:#0b0a0f; --mango-soft:#26232f;
-  --sea:#100e16; --land:#1c1925; --land-line:#342f42; --chosen:#3b2d66;
+  --sea:#13112a; --sea2:#08070f; --grat:rgba(167,139,250,.10); --landshadow:rgba(0,0,0,.55); --land:#211d2e; --land-line:#3a3450; --chosen:#3b2d6b;
   --ok:#4ade80; --warn:#f59e0b; --bad:#f87171; --on-jade:#0b0a0f;
   --chart:#9d7cf5; --paper:#f7f3ea; --paper-ink:#1a1622; --hero:#000000; --hero-ink:#ffffff; --hero-soft:#c4b8e8; --glow:#8b5cf6;
   --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35);  --c0:#c4b5fd;--c0-bg:#2e2450;--c1:#93b4ff;--c1-bg:#1c2a52;--c2:#5eead4;--c2-bg:#123a35;--c3:#fcd34d;--c3-bg:#3d2c0c;--c4:#f9a8d4;--c4-bg:#4a1a33;--c5:#d1d5db;--c5-bg:#2b2d33; color-scheme:dark}
@@ -222,22 +222,31 @@ textarea{resize:vertical;min-height:70px}
 /* map */
 .mapcard{padding:0;overflow:hidden;gap:0}
 .mapbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px}
-.mapwrap{position:relative;background:var(--sea);touch-action:none}
+.mapwrap{position:relative;background:radial-gradient(120% 100% at 30% 20%,var(--sea) 0%,var(--sea2) 100%);touch-action:none}
 .mapwrap svg{display:block;width:100%}
 .mapwrap.placing{cursor:crosshair;outline:3px solid var(--mango);outline-offset:-3px}
-.m-land{fill:var(--land);stroke:var(--land-line);stroke-width:.6;vector-effect:non-scaling-stroke}
-.m-land.chosen{fill:var(--chosen);stroke:var(--jade)}
-.m-route{fill:none;stroke:var(--ink);stroke-width:2;opacity:.55;stroke-linecap:round}
-.m-route.todo{stroke-dasharray:5 6;opacity:.45}
-.m-pin circle{stroke:var(--surface);stroke-width:2.5;cursor:pointer}
-.m-pin.prevu circle{fill:var(--mango)}
-.m-pin.visite circle{fill:var(--jade)}
-.m-pin text{font:600 11px var(--f-mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.m-pin.prevu text{fill:var(--mango-ink)}
+.m-grat{fill:none;stroke:var(--grat);stroke-width:.6;vector-effect:non-scaling-stroke}
+.m-shadow path{fill:var(--landshadow);stroke:none}
+.m-land{fill:var(--land);stroke:var(--land-line);stroke-width:.5;vector-effect:non-scaling-stroke;transition:fill .2s}
+.m-land.chosen{fill:var(--chosen);stroke:var(--jade);stroke-width:1.1}
+.m-names text{font:700 10.5px var(--f-body);letter-spacing:.22em;text-anchor:middle;fill:var(--jade);opacity:.55;pointer-events:none;paint-order:stroke;stroke:var(--chosen);stroke-width:3px}
+.m-route{fill:none;stroke:var(--jade);stroke-width:2.4;stroke-linecap:round;opacity:.9}
+.m-route.todo{stroke:var(--ink);opacity:.5;stroke-width:1.8;stroke-dasharray:5 7;animation:routeFlow 1.4s linear infinite}
+@keyframes routeFlow{to{stroke-dashoffset:-12}}
+.m-pin{cursor:pointer}
+.m-pin path{stroke-width:2.2;filter:drop-shadow(0 2px 2px rgba(20,10,50,.25))}
+.m-pin.prevu path{fill:var(--surface);stroke:var(--jade)}
+.m-pin.visite path{fill:var(--jade);stroke:var(--surface)}
+.m-pin.sel path{stroke:var(--ink);stroke-width:2.6}
+.m-pinshadow{fill:rgba(20,10,50,.25)}
+.m-pin text{font:700 10.5px var(--f-mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.m-pin.prevu text{fill:var(--jade)}
 .m-pin.visite text{fill:var(--on-jade)}
-.m-pin.sel circle{stroke:var(--ink);stroke-width:3}
 .m-temp{fill:none;stroke:var(--bad);stroke-width:3}
-.m-label{font:600 11px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3px;pointer-events:none}
+.m-label{font:600 11.5px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--sea);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.mapstats{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);width:100%}
+.mapstats b{color:var(--ink);font-size:1.05rem;margin-right:2px}
+@media (prefers-reduced-motion:reduce){.m-route.todo{animation:none}}
 .maphud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 .maphud>*{pointer-events:auto}
 .hudpill{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.8rem;font-weight:600;box-shadow:var(--shadow)}
@@ -613,7 +622,8 @@ textarea{resize:vertical;min-height:70px}
           <div class="mapzoom"><button type="button" id="zIn" aria-label="Zoomer">+</button><button type="button" id="zOut" aria-label="Dézoomer">−</button><button type="button" id="zFit" aria-label="Recentrer" style="font-size:.8rem">⌖</button></div>
         </div>
         <div class="mapinfo">
-          <div class="legend"><span><b style="background:var(--mango)"></b>Prévu</span><span><b style="background:var(--jade)"></b>Visité</span><span><b style="background:var(--chosen);border:1px solid var(--jade);border-radius:3px"></b>Pays choisis</span></div>
+          <div class="mapstats" id="mapStats"></div>
+          <div class="legend"><span><b style="background:var(--surface);border:2px solid var(--jade)"></b>Prévu</span><span><b style="background:var(--jade)"></b>Visité</span><span><b style="background:var(--chosen);border:1px solid var(--jade);border-radius:3px"></b>Pays choisis</span></div>
         </div>
         <div class="mapinfo" id="mapInfo" hidden></div>
       </div>
@@ -1576,14 +1586,17 @@ textarea{resize:vertical;min-height:70px}
       const wrap=$("mapwrap"); M.w=wrap.clientWidth||800; M.h=Math.round(Math.min(520,Math.max(320,M.w*0.62)));
       if(M.svg) M.svg.remove();
       M.svg=d3.select(wrap).insert("svg",":first-child").attr("viewBox",`0 0 ${M.w} ${M.h}`).attr("height",M.h).attr("role","img").attr("aria-label","Carte du voyage");
-      const root=M.svg.append("g");
-      M.gLand=root.append("g"); M.gRoute=M.svg.append("g"); M.gPins=M.svg.append("g");
+      const root=M.svg.append("g"); M.root=root;
+      M.gGrat=root.append("path").attr("class","m-grat");
+      M.gShadow=root.append("g").attr("class","m-shadow");
+      M.gLand=root.append("g"); M.gNames=M.svg.append("g").attr("class","m-names"); M.gRoute=M.svg.append("g"); M.gPins=M.svg.append("g");
       M.proj=d3.geoMercator(); M.path=d3.geoPath(M.proj);
       M.fit(false);
+      M.gShadow.selectAll("path").data(M.feats).join("path").attr("d",M.path);
       M.gLand.selectAll("path").data(M.feats).join("path").attr("class","m-land").attr("d",M.path)
         .on("click",(ev,f)=>{ if(M.placing) return; M.hover=cname(f.properties.a2); M.hud(); })
         .on("pointerenter",(ev,f)=>{ if(ev.pointerType==="mouse"){ M.hover=cname(f.properties.a2); M.hud(); } });
-      M.zoom=d3.zoom().scaleExtent([1,60]).on("zoom",ev=>{ M.k=ev.transform; root.attr("transform",ev.transform); M.drawPins(); });
+      M.zoom=d3.zoom().scaleExtent([1,60]).on("zoom",ev=>{ M.k=ev.transform; root.attr("transform",ev.transform); M.gShadow.attr("transform",`translate(0,${(1.8/ev.transform.k).toFixed(3)})`); M.drawPins(); });
       M.svg.call(M.zoom).on("dblclick.zoom",null);
       M.svg.on("click",ev=>{
         if(!M.placing) return;
@@ -1594,12 +1607,18 @@ textarea{resize:vertical;min-height:70px}
         M.setPlacing(false); M.setTemp([S.draft.lon,S.draft.lat]); coordText(); toast("Position choisie. Complète l'étape et ajoute-la.");
         $("stopCard").scrollIntoView({behavior:"smooth",block:"start"});
       });
-      M.k=d3.zoomIdentity; M.paintLand(); M.drawPins(); M.hud();
+      M.k=d3.zoomIdentity; M.gShadow.attr("transform","translate(0,1.8)"); M.paintLand(); M.drawPins(); M.hud();
     };
     M.focusGeo = () => {
       const t=T(); const cc = S.mapCountry!=="all" ? [S.mapCountry] : t.countries;
       const feats=[]; cc.forEach(c=>(M.byA2[c]||[]).forEach(f=>feats.push(f)));
       const pts=sortedStops().filter(s=>s.lat!=null && (S.mapCountry==="all"||s.cc===S.mapCountry)).map(s=>[s.lon,s.lat]);
+      // with a route on the map, frame the route itself (with some margin) rather than every chosen country
+      if(pts.length>=2){
+        const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+        const padX=Math.max(1.5,(Math.max(...xs)-Math.min(...xs))*.18), padY=Math.max(1.2,(Math.max(...ys)-Math.min(...ys))*.15);
+        return {type:"MultiPoint",coordinates:[[Math.min(...xs)-padX,Math.min(...ys)-padY],[Math.max(...xs)+padX,Math.max(...ys)+padY*1.6]]};
+      }
       if(!feats.length && pts.length<2){ const base=pts[0]||[112,10]; const pad=pts.length?3:22; pts.push([base[0]-pad,base[1]-pad*0.6],[base[0]+pad,base[1]+pad*0.6]); }
       const geoms=feats.map(f=>f.geometry); if(pts.length) geoms.push({type:"MultiPoint",coordinates:pts});
       return {type:"GeometryCollection",geometries:geoms};
@@ -1608,32 +1627,60 @@ textarea{resize:vertical;min-height:70px}
       if(!M.proj) return;
       M.proj.fitExtent([[24,24],[M.w-24,M.h-24]], M.focusGeo());
       if(M.gLand) M.gLand.selectAll("path").attr("d",M.path);
+      if(M.gShadow) M.gShadow.selectAll("path").attr("d",M.path);
+      if(M.gGrat) M.gGrat.attr("d",M.path(d3.geoGraticule().step([5,5])()));
       if(M.zoom){ (animate? M.svg.transition().duration(450):M.svg).call(M.zoom.transform,d3.zoomIdentity); }
       M.drawPins();
     };
     M.paintLand = () => { if(!M.gLand) return; const c=new Set(T().countries); M.gLand.selectAll("path").classed("chosen",f=>c.has(f.properties.a2)); };
     M.xy = (lon,lat) => { const p=M.proj([lon,lat]); return p? M.k.apply(p):null; };
+    // Where to write each country's name (centroids fall badly for long or island countries).
+    const NAME_AT={TH:[101.2,15.6],VN:[108.3,14.6],KH:[104.9,12.6],LA:[103.2,19.6],MY:[102.1,4.3],ID:[114,-1.2],PH:[122.3,11.8],MM:[96.2,21.5],SG:null,BN:null,TL:null};
     M.drawPins = () => {
       if(!M.gPins) return;
       const stops=sortedStops(); const idx={}; stops.forEach((s,i)=>idx[s.id]=i+1);
       const vis=stops.filter(s=>s.lat!=null && stopVisible(s));
-      // route segments between consecutive placed stops (whole trip order)
+      // names of the chosen countries, always the same size
+      const names=T().countries.map(c=>{ const at=c in NAME_AT? NAME_AT[c] : (M.byA2[c]? d3.geoCentroid(M.byA2[c][0]) : null); if(!at) return null; const p=M.xy(at[0],at[1]); return p? {c,p} : null; }).filter(Boolean);
+      M.gNames.selectAll("text").data(M.k.k<14?names:[],d=>d.c).join("text").attr("x",d=>d.p[0]).attr("y",d=>d.p[1]).text(d=>cname(d.c).toUpperCase());
+      // route: a gentle curve between consecutive placed stops (whole trip order)
       const placed=stops.filter(s=>s.lat!=null && (S.mapCountry==="all"||s.cc===S.mapCountry));
-      const segs=[]; for(let i=1;i<placed.length;i++){ const a=M.xy(placed[i-1].lon,placed[i-1].lat), b=M.xy(placed[i].lon,placed[i].lat); if(a&&b) segs.push({a,b,todo:placed[i].status!=="visite",id:placed[i].id}); }
-      M.gRoute.selectAll("line").data(S.mapStatus==="all"?segs:[],d=>d.id).join("line").attr("class",d=>"m-route"+(d.todo?" todo":""))
-        .attr("x1",d=>d.a[0]).attr("y1",d=>d.a[1]).attr("x2",d=>d.b[0]).attr("y2",d=>d.b[1]);
-      const g=M.gPins.selectAll("g.m-pin").data(vis,d=>d.id).join(en=>{ const gg=en.append("g"); gg.append("circle").attr("r",11); gg.append("text"); return gg; });
+      const segs=[]; for(let i=1;i<placed.length;i++){ const a=M.xy(placed[i-1].lon,placed[i-1].lat), b=M.xy(placed[i].lon,placed[i].lat); if(!a||!b) continue;
+        const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1], bend=(i%2?1:-1)*.18;
+        segs.push({d:`M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx-dy*bend).toFixed(1)},${(my+dx*bend).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`,todo:placed[i].status!=="visite",id:placed[i].id}); }
+      M.gRoute.selectAll("path").data(S.mapStatus==="all"?segs:[],d=>d.id).join("path").attr("class",d=>"m-route"+(d.todo?" todo":"")).attr("d",d=>d.d);
+      // teardrop pins, tip on the place
+      const PIN="M0 0 C-2.5 -6 -10 -10.5 -10 -19 A10 10 0 1 1 10 -19 C10 -10.5 2.5 -6 0 0Z";
+      const g=M.gPins.selectAll("g.m-pin").data(vis,d=>d.id).join(en=>{ const gg=en.append("g"); gg.append("ellipse").attr("class","m-pinshadow").attr("rx",5).attr("ry",1.8); gg.append("path").attr("d",PIN); gg.append("text").attr("y",-19); return gg; });
       g.attr("class",d=>`m-pin ${d.status==="visite"?"visite":"prevu"}${S.sel===d.id?" sel":""}`)
-        .attr("transform",d=>{ const p=M.xy(d.lon,d.lat)||[-99,-99]; return `translate(${p[0]},${p[1]})`; })
+        .attr("transform",d=>{ const p=M.xy(d.lon,d.lat)||[-99,-99]; return `translate(${p[0]},${p[1]})${S.sel===d.id?" scale(1.2)":""}`; })
         .on("click",(ev,d)=>{ ev.stopPropagation(); if(M.placing) return; S.sel=d.id; renderStops(); M.info(d); });
       g.select("text").text(d=>idx[d.id]);
       g.selectAll("title").remove(); g.append("title").text(d=>d.place);
       // labels when zoomed in enough
-      const lbl=M.gPins.selectAll("text.m-label").data(M.k.k>=2.5||vis.length<=8?vis:[],d=>d.id).join("text").attr("class","m-label")
-        .attr("x",d=>(M.xy(d.lon,d.lat)||[0])[0]+15).attr("y",d=>(M.xy(d.lon,d.lat)||[0,0])[1]+4).text(d=>d.place);
+      // labels: right of the pin, else left, else below; hidden only if nothing fits
+      const boxes=vis.map(d=>{ const p=M.xy(d.lon,d.lat)||[-999,-999]; return {x0:p[0]-11,y0:p[1]-30,x1:p[0]+11,y1:p[1]}; });
+      const placedLbl=[];
+      vis.forEach((d,i)=>{ const p=M.xy(d.lon,d.lat); if(!p) return; const w=d.place.length*6.4+4, hgt=14;
+        const tries=[{x:p[0]+13,y:p[1]-14,a:"start",bx:p[0]+12},{x:p[0]-13,y:p[1]-14,a:"end",bx:p[0]-13-w},{x:p[0],y:p[1]+14,a:"middle",bx:p[0]-w/2}];
+        for(const t of tries){ const by=t.y-hgt+3, r={x0:t.bx,y0:by,x1:t.bx+w,y1:by+hgt};
+          const hit=[...placedLbl,...boxes.filter((_,j)=>j!==i)].some(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0);
+          if(!hit||t===tries[tries.length-1]&&false){ placedLbl.push(r); d._lbl=t; return; } }
+        d._lbl=null; });
+      M.gPins.selectAll("text.m-label").data(M.k.k>=2.5||vis.length<=14?vis.filter(d=>d._lbl):[],d=>d.id).join("text").attr("class","m-label")
+        .attr("x",d=>d._lbl.x).attr("y",d=>d._lbl.y).attr("text-anchor",d=>d._lbl.a).text(d=>d.place);
+      M.gPins.selectAll("text.m-label").lower();
       if(M.temp){ const p=M.xy(M.temp[0],M.temp[1]); M.gPins.selectAll("circle.m-temp").data(p?[p]:[]).join("circle").attr("class","m-temp").attr("r",9).attr("cx",d=>d[0]).attr("cy",d=>d[1]); }
       else M.gPins.selectAll("circle.m-temp").remove();
       if(S.sel){ const s=stops.find(x=>x.id===S.sel); if(s) M.info(s); else { S.sel=null; $("mapInfo").hidden=true; } }
+      // trip figures under the map
+      const all=stops.filter(s=>s.lat!=null); let km=0; for(let i=1;i<all.length;i++) km+=d3.geoDistance([all[i-1].lon,all[i-1].lat],[all[i].lon,all[i].lat])*6371;
+      const countries=new Set(stops.map(s=>s.cc).filter(Boolean)), visited=stops.filter(s=>s.status==="visite").length;
+      const st=$("mapStats"); if(st) st.replaceChildren(
+        h("span",null,h("b",{class:"num",text:String(stops.length)})," étape"+(stops.length>1?"s":"")),
+        h("span",null,h("b",{class:"num",text:String(countries.size)})," pays"),
+        h("span",null,h("b",{class:"num",text:new Intl.NumberFormat("fr-FR").format(Math.round(km/10)*10)})," km de parcours"),
+        visited? h("span",null,h("b",{class:"num",text:String(visited)})," visitée"+(visited>1?"s":"")) : null);
     };
     M.info = s => {
       const box=$("mapInfo"); box.hidden=false; box.replaceChildren(
